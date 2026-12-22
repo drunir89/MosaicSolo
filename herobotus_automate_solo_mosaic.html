@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Herobotus — Automate Solo | Mosaic : Chroniques d'une Civilisation</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel (Titres Antiques) & Inter (Lisibilité) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Cinzel', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        parchment: {
+                            50: '#fbf9f4',
+                            100: '#f5f0e6',
+                            200: '#e8dec8',
+                            300: '#d7c5a3',
+                            400: '#c3a87b',
+                            500: '#b08d57',
+                            800: '#5a4326',
+                            900: '#3d2c18',
+                        },
+                        roman: {
+                            red: '#8b261d',
+                            redDark: '#631912',
+                            gold: '#c59b27',
+                            goldLight: '#e6c35c',
+                            marble: '#1e242b',
+                            marbleLight: '#2c3540',
+                            teal: '#1b6b78',
+                            olive: '#4e6e38'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #161a1f;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(197, 155, 39, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(139, 38, 29, 0.1) 0%, transparent 45%),
+                linear-gradient(to bottom, #161a1f, #1e242b);
+            color: #f5f0e6;
+        }
+
+        /* Bordure style mosaïque romaine */
+        .mosaic-border {
+            border: 2px solid #b08d57;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(245, 240, 230, 0.15);
+        }
+
+        .parchment-card {
+            background: linear-gradient(145deg, #f8f3e8 0%, #ede3ce 100%);
+            color: #2c1e11;
+            border: 2px solid #b08d57;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        .gold-gradient {
+            background: linear-gradient(135deg, #d4af37 0%, #aa801c 100%);
+        }
+
+        .red-gradient {
+            background: linear-gradient(135deg, #9e2a20 0%, #6b1a13 100%);
+        }
+
+        .teal-gradient {
+            background: linear-gradient(135deg, #217d8c 0%, #14535e 100%);
+        }
+
+        /* Scrollbar personnalisée */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e242b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #b08d57;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c59b27;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 12px rgba(197, 155, 39, 0.3); }
+            50% { box-shadow: 0 0 24px rgba(197, 155, 39, 0.65); }
+        }
+        .animate-glow {
+            animation: pulseGlow 2.5s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-roman-gold selection:text-roman-marble">
+
+    <!-- ==================== EN-TÊTE ==================== -->
+    <header class="sticky top-0 z-30 bg-roman-marble/95 backdrop-blur-md border-b border-parchment-500/40 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg gold-gradient flex items-center justify-center shadow-md border border-parchment-100/40">
+                    <i data-lucide="cog" class="w-6 h-6 text-roman-marble animate-[spin_20s_linear_infinite]"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-wider text-parchment-100 leading-none">
+                        HEROBOTUS
+                    </h1>
+                    <p class="text-xs text-parchment-400 tracking-widest uppercase mt-0.5">
+                        Mosaic : Chroniques d'une Civilisation • Mode Solo
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openRulesModal()" class="px-3 py-2 rounded-lg bg-roman-marbleLight hover:bg-parchment-800/40 text-parchment-200 border border-parchment-500/40 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
+                    <i data-lucide="book-open" class="w-4 h-4 text-roman-gold"></i>
+                    <span class="hidden sm:inline">Règles Solo</span>
+                </button>
+                <button id="btn-score-modal" onclick="openScoreModal()" class="hidden px-3 py-2 rounded-lg gold-gradient hover:brightness-110 text-roman-marble text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow transition">
+                    <i data-lucide="trophy" class="w-4 h-4"></i>
+                    <span>Score Final</span>
+                </button>
+                <button id="btn-reset-game" onclick="confirmReset()" class="hidden px-3 py-2 rounded-lg bg-roman-red/80 hover:bg-roman-red text-parchment-100 border border-parchment-400/30 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition" title="Nouvelle Partie">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Nouvelle Partie</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENEUR PRINCIPAL ==================== -->
+    <main class="max-w-7xl mx-auto px-4 py-6">
+
+        <!-- ========================================================= -->
+        <!-- VUE 1 : ÉCRAN DE MISE EN PLACE (SETUP)                    -->
+        <!-- ========================================================= -->
+        <section id="setup-view" class="space-y-6">
+            <div class="text-center max-w-2xl mx-auto mb-6">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-roman-goldLight">Préparation de la Partie Solo</h2>
+                <p class="text-sm text-parchment-300 mt-1">Configurez votre adversaire artificiel conçu par Dávid Turczi avant de lancer la partie.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- 1. Difficulté & Expansion -->
+                <div class="bg-roman-marbleLight/90 rounded-2xl p-5 sm:p-6 mosaic-border space-y-6">
+                    <div>
+                        <h3 class="font-serif text-lg font-bold text-roman-goldLight flex items-center gap-2 mb-3">
+                            <span class="w-6 h-6 rounded-full gold-gradient text-roman-marble text-xs flex items-center justify-center font-sans font-bold">1</span>
+                            Niveau de Difficulté (Paquet Action)
+                        </h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="difficulty-selector">
+                            <button type="button" data-diff="E" onclick="selectDifficulty('E')" class="diff-btn p-3 rounded-xl border border-parchment-500/40 bg-roman-marble/70 hover:border-roman-gold text-left transition">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-serif font-bold text-base text-parchment-100">Enfantin</span>
+                                    <span class="px-1.5 py-0.5 text-xs font-bold rounded bg-emerald-800 text-emerald-100">E</span>
+                                </div>
+                                <p class="text-[11px] text-parchment-400 mt-1">Prod: +2 res.<br>Scoring doux</p>
+                            </button>
+                            <button type="button" data-diff="M" onclick="selectDifficulty('M')" class="diff-btn p-3 rounded-xl border-2 border-roman-gold bg-parchment-500/20 text-left transition">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-serif font-bold text-base text-roman-goldLight">Modéré</span>
+                                    <span class="px-1.5 py-0.5 text-xs font-bold rounded bg-amber-700 text-amber-100">M</span>
+                                </div>
+                                <p class="text-[11px] text-parchment-300 mt-1">Prod: +3 res.<br>Défaut officiel</p>
+                            </button>
+                            <button type="button" data-diff="C" onclick="selectDifficulty('C')" class="diff-btn p-3 rounded-xl border border-parchment-500/40 bg-roman-marble/70 hover:border-roman-gold text-left transition">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-serif font-bold text-base text-parchment-100">Coriace</span>
+                                    <span class="px-1.5 py-0.5 text-xs font-bold rounded bg-orange-800 text-orange-100">C</span>
+                                </div>
+                                <p class="text-[11px] text-parchment-400 mt-1">Prod: +4 res.<br>Scoring élevé</p>
+                            </button>
+                            <button type="button" data-diff="X" onclick="selectDifficulty('X')" class="diff-btn p-3 rounded-xl border border-parchment-500/40 bg-roman-marble/70 hover:border-roman-gold text-left transition">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-serif font-bold text-base text-parchment-100">Expert</span>
+                                    <span class="px-1.5 py-0.5 text-xs font-bold rounded bg-red-900 text-red-100">X</span>
+                                </div>
+                                <p class="text-[11px] text-parchment-400 mt-1">Prod: +4 res.<br>Défi ultime</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <hr class="border-parchment-500/20">
+
+                    <div>
+                        <h3 class="font-serif text-lg font-bold text-roman-goldLight flex items-center gap-2 mb-3">
+                            <span class="w-6 h-6 rounded-full gold-gradient text-roman-marble text-xs flex items-center justify-center font-sans font-bold">2</span>
+                            Niveau d'Expansion (Paquet Implantation)
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="expansion-selector">
+                            <button type="button" data-exp="isolationniste" onclick="selectExpansion('isolationniste')" class="exp-btn p-3 rounded-xl border border-parchment-500/40 bg-roman-marble/70 hover:border-roman-gold text-left transition">
+                                <div class="font-serif font-bold text-sm text-parchment-100">Isolationniste</div>
+                                <p class="text-xs text-parchment-400 mt-1">10 cartes. Privilégie ses 2 régions de départ.</p>
+                            </button>
+                            <button type="button" data-exp="intermediaire" onclick="selectExpansion('intermediaire')" class="exp-btn p-3 rounded-xl border-2 border-roman-gold bg-parchment-500/20 text-left transition">
+                                <div class="font-serif font-bold text-sm text-roman-goldLight">Intermédiaire</div>
+                                <p class="text-xs text-parchment-300 mt-1">15 cartes. Équilibre colonisation et développement.</p>
+                            </button>
+                            <button type="button" data-exp="agressif" onclick="selectExpansion('agressif')" class="exp-btn p-3 rounded-xl border border-parchment-500/40 bg-roman-marble/70 hover:border-roman-gold text-left transition">
+                                <div class="font-serif font-bold text-sm text-parchment-100">Agressif</div>
+                                <p class="text-xs text-parchment-400 mt-1">15 cartes. Conquête rapide des terres étrangères.</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <hr class="border-parchment-500/20">
+
+                    <div>
+                        <h3 class="font-serif text-lg font-bold text-roman-goldLight flex items-center gap-2 mb-3">
+                            <span class="w-6 h-6 rounded-full gold-gradient text-roman-marble text-xs flex items-center justify-center font-sans font-bold">3</span>
+                            Conseiller de Herobotus
+                        </h3>
+                        <p class="text-xs text-parchment-300 mb-2.5">Piochez 3 conseillers, choisissez-en 1 pour vous, et sélectionnez ci-dessous celui attribué au hasard à Herobotus :</p>
+                        <select id="advisor-select" onchange="updateAdvisorPreview()" class="w-full p-3 rounded-xl bg-roman-marble border border-parchment-500/60 text-parchment-100 font-medium focus:outline-none focus:border-roman-gold">
+                            <!-- Rempli dynamiquement -->
+                        </select>
+                        <div id="advisor-preview" class="mt-3 p-3 rounded-xl bg-roman-marble/80 border border-parchment-500/30 flex items-center justify-between text-xs">
+                            <!-- Détails du conseiller -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Assistant Régions de Départ & Caches -->
+                <div class="bg-roman-marbleLight/90 rounded-2xl p-5 sm:p-6 mosaic-border space-y-5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-serif text-lg font-bold text-roman-goldLight flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full gold-gradient text-roman-marble text-xs flex items-center justify-center font-sans font-bold">4</span>
+                            Implantation & Régions de Départ
+                        </h3>
+                        <button type="button" onclick="randomizeStartingRegions()" class="px-3 py-1.5 rounded-lg bg-roman-teal hover:brightness-110 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition">
+                            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                            Tirer au sort
+                        </button>
+                    </div>
+                    <p class="text-xs text-parchment-300">Note : L'Hispanie et la Gaule sont fermées en solo. Les 5 régions actives sont : Italie, Grèce, Assyrie, Égypte, Numidie.</p>
+
+                    <!-- Régions de Herobotus -->
+                    <div class="p-3.5 rounded-xl bg-roman-red/20 border border-roman-red/50 space-y-2.5">
+                        <div class="text-xs font-bold uppercase tracking-wider text-red-300 flex items-center gap-1.5">
+                            <i data-lucide="cpu" class="w-4 h-4"></i> Herobotus (2 Régions)
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] text-parchment-300 mb-1">1ère Région (Berceau de Civilisation)</label>
+                                <select id="hero-cradle" onchange="onRegionChange()" class="w-full p-2 rounded-lg bg-roman-marble border border-parchment-500/50 text-sm text-parchment-100"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-parchment-300 mb-1">2ème Région de départ</label>
+                                <select id="hero-second" onchange="onRegionChange()" class="w-full p-2 rounded-lg bg-roman-marble border border-parchment-500/50 text-sm text-parchment-100"></select>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-parchment-300 italic">Placez 1 Cité de Herobotus sur le jeton Cache de plus grande valeur (hors Argent) dans chacune de ces 2 régions.</p>
+                    </div>
+
+                    <!-- Région du Joueur Humain -->
+                    <div class="p-3.5 rounded-xl bg-roman-teal/20 border border-roman-teal/50 space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-teal-300 flex items-center gap-1.5">
+                            <i data-lucide="user" class="w-4 h-4"></i> Votre Berceau de Civilisation
+                        </div>
+                        <select id="human-region" onchange="onRegionChange()" class="w-full p-2 rounded-lg bg-roman-marble border border-parchment-500/50 text-sm text-parchment-100"></select>
+                    </div>
+
+                    <!-- Régions du Joueur Statique -->
+                    <div class="p-3.5 rounded-xl bg-parchment-800/30 border border-parchment-500/40 space-y-1.5">
+                        <div class="text-xs font-bold uppercase tracking-wider text-parchment-300 flex items-center gap-1.5">
+                            <i data-lucide="landmark" class="w-4 h-4"></i> Joueur Statique (2 Régions restantes)
+                        </div>
+                        <div id="static-regions-display" class="text-sm font-semibold text-parchment-100">
+                            —
+                        </div>
+                        <p class="text-[11px] text-parchment-400">1ère région : 2 Cités + 2 Villages Manufacturiers. 2ème région : 2 Cités + 2 Villages Agricoles (sur Caches les plus faibles).</p>
+                    </div>
+
+                    <!-- Jetons Cache de départ -->
+                    <div class="p-3.5 rounded-xl bg-roman-marble/90 border border-roman-gold/50 space-y-3">
+                        <div class="text-xs font-bold uppercase tracking-wider text-roman-goldLight flex items-center gap-1.5">
+                            <i data-lucide="coins" class="w-4 h-4"></i> Jetons Cache récupérés par Herobotus
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] text-parchment-300 mb-1">Cache de + grande valeur (x3 res.)</label>
+                                <select id="cache-high" onchange="calculateStartingResources()" class="w-full p-2 rounded-lg bg-roman-marbleLight border border-parchment-500/50 text-sm text-parchment-100">
+                                    <option value="Pierre">Pierre (Marbre)</option>
+                                    <option value="Nourriture">Nourriture (Blé)</option>
+                                    <option value="Idée">Idée (Parchemin)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-parchment-300 mb-1">Cache de + petite valeur (x2 res.)</label>
+                                <select id="cache-low" onchange="calculateStartingResources()" class="w-full p-2 rounded-lg bg-roman-marbleLight border border-parchment-500/50 text-sm text-parchment-100">
+                                    <option value="Idée">Idée (Parchemin)</option>
+                                    <option value="Pierre">Pierre (Marbre)</option>
+                                    <option value="Nourriture">Nourriture (Blé)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="starting-resources-preview" class="flex items-center justify-around p-2 rounded-lg bg-parchment-900/50 border border-parchment-500/20 text-xs font-semibold">
+                            <!-- Calculé dynamiquement -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Validation Setup -->
+            <div class="flex flex-col items-center pt-2 pb-8">
+                <div id="setup-error" class="hidden mb-3 px-4 py-2 rounded-lg bg-red-900/80 border border-red-400 text-red-100 text-sm font-medium"></div>
+                <button onclick="startGame()" class="px-8 py-4 rounded-2xl gold-gradient hover:brightness-110 text-roman-marble font-serif text-lg sm:text-xl font-extrabold tracking-wider shadow-2xl animate-glow flex items-center gap-3 transition transform hover:scale-[1.02]">
+                    <i data-lucide="play" class="w-6 h-6 fill-current"></i>
+                    LANCER LA PARTIE CONTRE HEROBOTUS
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VUE 2 : TABLEAU DE BORD DE JEU (TOUR PAR TOUR)            -->
+        <!-- ========================================================= -->
+        <section id="game-view" class="hidden space-y-6">
+
+            <!-- Bandeau supérieur d'informations de partie -->
+            <div class="bg-roman-marbleLight/90 rounded-2xl p-4 mosaic-border flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-roman-gold text-roman-marble" id="badge-difficulty">Difficulté : Modéré (M)</span>
+                        <span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-roman-teal text-white" id="badge-expansion">Intermédiaire</span>
+                    </div>
+                    <div class="h-5 w-px bg-parchment-500/30 hidden sm:block"></div>
+                    <div class="text-xs sm:text-sm text-parchment-200 flex items-center gap-1.5">
+                        <i data-lucide="compass" class="w-4 h-4 text-roman-gold"></i>
+                        <span>Berceau : <strong id="display-cradle" class="text-roman-goldLight">Italie</strong></span>
+                    </div>
+                    <div class="h-5 w-px bg-parchment-500/30 hidden sm:block"></div>
+                    <div class="text-xs sm:text-sm text-parchment-200 flex items-center gap-1.5">
+                        <i data-lucide="award" class="w-4 h-4 text-roman-gold"></i>
+                        <span>Conseiller : <strong id="display-advisor" class="text-roman-goldLight">Artiste</strong> (<span id="display-advisor-pillar">Culture</span>)</span>
+                    </div>
+                </div>
+                <div class="text-xs text-parchment-300 bg-roman-marble/80 px-3 py-1.5 rounded-lg border border-parchment-500/30">
+                    Compétence Remélanger : <strong id="display-advisor-power" class="text-parchment-100">Action Technologie</strong>
+                </div>
+            </div>
+
+            <!-- Grille Principale : Gauche (Inventaire & Scoring) / Droite (Paquets & Actions) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- COLONNE GAUCHE (5 cols) : INVENTAIRE & PILES DE SCORE DE HEROBOTUS -->
+                <div class="lg:col-span-5 space-y-6">
+
+                    <!-- Ressources & Pièces -->
+                    <div class="bg-roman-marbleLight/90 rounded-2xl p-5 mosaic-border">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="font-serif text-lg font-bold text-roman-goldLight flex items-center gap-2">
+                                <i data-lucide="boxes" class="w-5 h-5 text-roman-gold"></i>
+                                Trésor & Ressources
+                            </h2>
+                            <span class="text-[11px] text-parchment-400">Ajustable manuellement</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <!-- Pierre -->
+                            <div class="p-3 rounded-xl bg-roman-marble/90 border border-stone-500/40 flex flex-col justify-between">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-semibold text-stone-300 flex items-center gap-1.5">
+                                        <span class="w-3 h-3 rounded-sm bg-stone-300 inline-block"></span> Pierre
+                                    </span>
+                                    <span id="res-Pierre" class="text-2xl font-bold text-white">0</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 mt-2.5">
+                                    <button onclick="adjustStat('Pierre', -1)" class="flex-1 py-1 rounded bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-sm transition">-1</button>
+                                    <button onclick="adjustStat('Pierre', 1)" class="flex-1 py-1 rounded bg-stone-600 hover:bg-stone-500 text-white font-bold text-sm transition">+1</button>
+                                </div>
+                            </div>
+
+                            <!-- Nourriture -->
+                            <div class="p-3 rounded-xl bg-roman-marble/90 border border-amber-600/40 flex flex-col justify-between">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-semibold text-amber-300 flex items-center gap-1.5">
+                                        <span class="w-3 h-3 rounded-sm bg-amber-400 inline-block"></span> Nourriture
+                                    </span>
+                                    <span id="res-Nourriture" class="text-2xl font-bold text-amber-200">0</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 mt-2.5">
+                                    <button onclick="adjustStat('Nourriture', -1)" class="flex-1 py-1 rounded bg-amber-950 hover:bg-amber-900 text-amber-200 font-bold text-sm transition">-1</button>
+                                    <button onclick="adjustStat('Nourriture', 1)" class="flex-1 py-1 rounded bg-amber-700 hover:bg-amber-600 text-white font-bold text-sm transition">+1</button>
+                                </div>
+                            </div>
+
+                            <!-- Idée -->
+                            <div class="p-3 rounded-xl bg-roman-marble/90 border border-sky-500/40 flex flex-col justify-between">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-semibold text-sky-300 flex items-center gap-1.5">
+                                        <span class="w-3 h-3 rounded-sm bg-sky-400 inline-block"></span> Idée
+                                    </span>
+                                    <span id="res-Idee" class="text-2xl font-bold text-sky-200">0</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 mt-2.5">
+                                    <button onclick="adjustStat('Idee', -1)" class="flex-1 py-1 rounded bg-sky-950 hover:bg-sky-900 text-sky-200 font-bold text-sm transition">-1</button>
+                                    <button onclick="adjustStat('Idee', 1)" class="flex-1 py-1 rounded bg-sky-700 hover:bg-sky-600 text-white font-bold text-sm transition">+1</button>
+                                </div>
+                            </div>
+
+                            <!-- Pièces d'or -->
+                            <div class="p-3 rounded-xl bg-roman-marble/90 border border-yellow-500/50 flex flex-col justify-between">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-semibold text-yellow-400 flex items-center gap-1.5">
+                                        <i data-lucide="circle-dollar-sign" class="w-3.5 h-3.5"></i> Pièces
+                                    </span>
+                                    <span id="res-Coins" class="text-2xl font-bold text-yellow-300">0</span>
+                                </div>
+                                <div class="flex items-center gap-1 mt-2.5">
+                                    <button onclick="adjustStat('Coins', -5)" class="px-2 py-1 rounded bg-yellow-950 hover:bg-yellow-900 text-yellow-200 font-bold text-xs transition">-5</button>
+                                    <button onclick="adjustStat('Coins', -1)" class="flex-1 py-1 rounded bg-yellow-950 hover:bg-yellow-900 text-yellow-200 font-bold text-xs transition">-1</button>
+                                    <button onclick="adjustStat('Coins', 1)" class="flex-1 py-1 rounded bg-yellow-700 hover:bg-yellow-600 text-white font-bold text-xs transition">+1</button>
+                                    <button onclick="adjustStat('Coins', 10)" class="px-2 py-1 rounded bg-yellow-600 hover:bg-yellow-500 text-roman-marble font-bold text-xs transition">+10</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Piles de Score & Présence Plateau -->
+                    <div class="bg-roman-marbleLight/90 rounded-2xl p-5 mosaic-border space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-serif text-lg font-bold text-roman-goldLight flex items-center gap-2">
+                                <i data-lucide="layers" class="w-5 h-5 text-roman-gold"></i>
+                                Piles & Plateau de Herobotus
+                            </h2>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-roman-gold/20 text-roman-goldLight border border-roman-gold/40">
+                                Est. <span id="live-score-estimate">0</span> PV
+                            </span>
+                        </div>
+
+                        <div class="space-y-2.5 text-sm">
+                            <!-- Cités -->
+                            <div class="flex items-center justify-between p-2.5 rounded-xl bg-roman-marble/80 border border-parchment-500/20">
+                                <div>
+                                    <div class="font-semibold text-parchment-100">Cités sur le plateau</div>
+                                    <div class="text-[11px] text-parchment-400">2 PV par Cité (départ : 2)</div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="adjustStat('cities', -1)" class="w-8 h-8 rounded-lg bg-parchment-800/60 hover:bg-parchment-800 text-parchment-100 font-bold">-</button>
+                                    <span id="stat-cities" class="w-7 text-center font-bold text-base text-roman-goldLight">2</span>
+                                    <button onclick="adjustStat('cities', 1)" class="w-8 h-8 rounded-lg bg-parchment-500/40 hover:bg-parchment-500/60 text-white font-bold">+</button>
+                                </div>
+                            </div>
+
+                            <!-- Villages -->
+                            <div class="flex items-center justify-between p-2.5 rounded-xl bg-roman-marble/80 border border-parchment-500/20">
+                                <div>
+                                    <div class="font-semibold text-parchment-100">Villages sur le plateau</div>
+                                    <div class="text-[11px] text-parchment-400">2 PV par Village</div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="adjustStat('villages', -1)" class="w-8 h-8 rounded-lg bg-parchment-800/60 hover:bg-parchment-800 text-parchment-100 font-bold">-</button>
+                                    <span id="stat-villages" class="w-7 text-center font-bold text-base text-roman-goldLight">0</span>
+                                    <button onclick="adjustStat('villages', 1)" class="w-8 h-8 rounded-lg bg-parchment-500/40 hover:bg-parchment-500/60 text-white font-bold">+</button>
+                                </div>
+                            </div>
+
+                            <!-- Techno PV/Symbole (? PV) -->
+                            <div class="flex items-center justify-between p-2.5 rounded-xl bg-roman-marble/80 border border-parchment-500/20">
+                                <div>
+                                    <div class="font-semibold text-parchment-100">Pile Techno <span class="text-roman-goldLight">(? PV)</span></div>
+                                    <div class="text-[11px] text-parchment-400">Cartes Techno PV/Symbole</div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="adjustStat('techSymbolCards', -1)" class="w-8 h-8 rounded-lg bg-parchment-800/60 hover:bg-parchment-800 text-parchment-100 font-bold">-</button>
+                                    <span id="stat-techSymbolCards" class="w-7 text-center font-bold text-base text-roman-goldLight">0</span>
+                                    <button onclick="adjustStat('techSymbolCards', 1)" class="w-8 h-8 rounded-lg bg-parchment-500/40 hover:bg-parchment-500/60 text-white font-bold">+</button>
+                                </div>
+                            </div>
+
+                            <!-- Techno PV fixes -->
+                            <div class="flex items-center justify-between p-2.5 rounded-xl bg-roman-marble/80 border border-parchment-500/20">
+                                <div>
+                                    <div class="font-semibold text-parchment-100">Pile Techno <span class="text-roman-goldLight">(PV Fixes)</span></div>
+                                    <div class="text-[11px] text-parchment-400">Total direct des PV (ex: +2, +3)</div>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="adjustStat('techFixedPoints', -1)" class="w-7 h-8 rounded-lg bg-parchment-800/60 hover:bg-parchment-800 text-parchment-100 font-bold text-xs">-1</button>
+                                    <span id="stat-techFixedPoints" class="w-7 text-center font-bold text-base text-roman-goldLight">0</span>
+                                    <button onclick="adjustStat('techFixedPoints', 2)" class="px-2 h-8 rounded-lg bg-parchment-500/40 hover:bg-parchment-500/60 text-white font-bold text-xs">+2</button>
+                                    <button onclick="adjustStat('techFixedPoints', 3)" class="px-2 h-8 rounded-lg bg-parchment-500/40 hover:bg-parchment-500/60 text-white font-bold text-xs">+3</button>
+                                </div>
+                            </div>
+
+                            <!-- Grands Projets -->
+                            <div class="flex items-center justify-between p-2.5 rounded-xl bg-roman-marble/80 border border-parchment-500/20">
+                                <div>
+                                    <div class="font-semibold text-parchment-100">Cartes Grand Projet</div>
+                                    <div class="text-[11px] text-parchment-400">Pile des Projets construits</div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="adjustStat('projects', -1)" class="w-8 h-8 rounded-lg bg-parchment-800/60 hover:bg-parchment-800 text-parchment-100 font-bold">-</button>
+                                    <span id="stat-projects" class="w-7 text-center font-bold text-base text-roman-goldLight">0</span>
+                                    <button onclick="adjustStat('projects', 1)" class="w-8 h-8 rounded-lg bg-parchment-500/40 hover:bg-parchment-500/60 text-white font-bold">+</button>
+                                </div>
+                            </div>
+
+                            <!-- Population -->
+                            <div class="flex items-center justify-between p-2.5 rounded-xl bg-roman-marble/80 border border-parchment-500/20">
+                                <div>
+                                    <div class="font-semibold text-parchment-100">Total Population (Cartes)</div>
+                                    <div class="text-[11px] text-parchment-400">Somme des gains sur cartes Pop.</div>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="adjustStat('population', -1)" class="w-7 h-8 rounded-lg bg-parchment-800/60 hover:bg-parchment-800 text-parchment-100 font-bold text-xs">-1</button>
+                                    <span id="stat-population" class="w-7 text-center font-bold text-base text-roman-goldLight">0</span>
+                                    <button onclick="adjustStat('population', 1)" class="w-7 h-8 rounded-lg bg-parchment-500/40 hover:bg-parchment-500/60 text-white font-bold text-xs">+1</button>
+                                    <button onclick="adjustStat('population', 2)" class="px-2 h-8 rounded-lg bg-parchment-500/40 hover:bg-parchment-500/60 text-white font-bold text-xs">+2</button>
+                                </div>
+                            </div>
+
+                            <!-- Merveilles & Succès -->
+                            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                                <div class="p-2.5 rounded-xl bg-roman-marble/80 border border-amber-500/30">
+                                    <div class="text-xs font-semibold text-amber-200">Tuiles Merveille</div>
+                                    <div class="flex items-center justify-between mt-1.5">
+                                        <button onclick="adjustStat('wonders', -1)" class="w-7 h-7 rounded bg-parchment-800/60 hover:bg-parchment-800 text-parchment-100 font-bold">-</button>
+                                        <span id="stat-wonders" class="font-bold text-base text-roman-goldLight">0</span>
+                                        <button onclick="adjustStat('wonders', 1)" class="w-7 h-7 rounded bg-parchment-500/40 hover:bg-parchment-500/60 text-white font-bold">+</button>
+                                    </div>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-roman-marble/80 border border-teal-500/30">
+                                    <div class="text-xs font-semibold text-teal-200">Tuiles Succès</div>
+                                    <div class="flex items-center justify-between mt-1.5">
+                                        <button onclick="adjustStat('achievements', -1)" class="w-7 h-7 rounded bg-parchment-800/60 hover:bg-parchment-800 text-parchment-100 font-bold">-</button>
+                                        <span id="stat-achievements" class="font-bold text-base text-roman-goldLight">0</span>
+                                        <button onclick="adjustStat('achievements', 1)" class="w-7 h-7 rounded bg-parchment-500/40 hover:bg-parchment-500/60 text-white font-bold">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLONNE DROITE (7 cols) : PAQUETS ACTION, IMPLANTATION & JOURNAL -->
+                <div class="lg:col-span-7 space-y-6">
+
+                    <!-- ZONE DES PAQUETS & BOUTONS D'ACTION -->
+                    <div class="bg-roman-marbleLight/90 rounded-2xl p-5 mosaic-border space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                            <!-- Paquet Action -->
+                            <div class="p-4 rounded-xl bg-roman-marble border border-roman-gold/50 flex flex-col justify-between space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 rounded-lg red-gradient flex items-center justify-center border border-parchment-400/40">
+                                            <i data-lucide="swords" class="w-4 h-4 text-parchment-100"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-serif font-bold text-sm text-parchment-100">PAQUET ACTION</h3>
+                                            <p class="text-xs text-parchment-400"><span id="action-deck-count" class="font-bold text-roman-goldLight">9</span> cartes restantes</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs px-2 py-1 rounded bg-parchment-900/70 text-parchment-300 border border-parchment-500/30">
+                                        Tour #<span id="turn-counter">0</span>
+                                    </span>
+                                </div>
+
+                                <!-- État de la zone adjacente à la défausse -->
+                                <div id="adjacent-discard-box" class="p-2.5 rounded-lg bg-roman-marbleLight/80 border border-parchment-500/30 text-xs flex items-center justify-between">
+                                    <span class="text-parchment-300">À côté de la défausse :</span>
+                                    <span id="adjacent-discard-status" class="font-bold text-parchment-400">Aucune carte</span>
+                                </div>
+
+                                <button onclick="drawActionCard()" class="w-full py-3.5 px-4 rounded-xl red-gradient hover:brightness-110 text-parchment-100 font-serif font-bold text-sm sm:text-base tracking-wide shadow-lg border border-parchment-300/30 flex items-center justify-center gap-2 transition transform active:scale-95">
+                                    <i data-lucide="play-circle" class="w-5 h-5"></i>
+                                    TOUR DE HEROBOTUS
+                                </button>
+                            </div>
+
+                            <!-- Paquet Implantation & Suprématie Impériale -->
+                            <div class="p-4 rounded-xl bg-roman-marble border border-roman-teal/60 flex flex-col justify-between space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 rounded-lg teal-gradient flex items-center justify-center border border-parchment-400/40">
+                                            <i data-lucide="compass" class="w-4 h-4 text-white"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-serif font-bold text-sm text-parchment-100">IMPLANTATION</h3>
+                                            <p class="text-xs text-parchment-400"><span id="location-deck-count" class="font-bold text-teal-300">15</span> cartes restantes</p>
+                                        </div>
+                                    </div>
+                                    <button onclick="openImperialSupremacyModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-900/60 hover:bg-amber-800 text-amber-200 border border-amber-500/40 text-xs font-semibold flex items-center gap-1 transition" title="Résoudre une carte Suprématie Impériale">
+                                        <i data-lucide="crown" class="w-3.5 h-3.5 text-roman-gold"></i>
+                                        <span>Suprématie</span>
+                                    </button>
+                                </div>
+
+                                <p class="text-[11px] text-parchment-300 leading-relaxed">
+                                    Utilisez ce paquet pour choisir une Région (Cité, Village, Armée), départager une égalité ou choisir une ressource.
+                                </p>
+
+                                <button onclick="drawLocationCard()" class="w-full py-3.5 px-4 rounded-xl teal-gradient hover:brightness-110 text-white font-serif font-bold text-sm sm:text-base tracking-wide shadow-lg border border-parchment-300/30 flex items-center justify-center gap-2 transition transform active:scale-95">
+                                    <i data-lucide="map-pin" class="w-5 h-5"></i>
+                                    PIOCHER IMPLANTATION
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ZONE D'AFFICHAGE DE LA CARTE ACTION ACTIVE -->
+                        <div id="active-action-container" class="hidden">
+                            <div class="parchment-card rounded-2xl p-5 sm:p-6 relative overflow-hidden">
+                                <!-- Filigrane décoratif -->
+                                <div class="absolute -right-6 -bottom-6 opacity-10 pointer-events-none">
+                                    <i data-lucide="cog" class="w-40 h-40 text-parchment-900"></i>
+                                </div>
+
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-parchment-500/40 pb-3 mb-4">
+                                    <div>
+                                        <span class="text-[11px] font-bold uppercase tracking-widest text-roman-red">Carte Action Révélée</span>
+                                        <h3 id="active-action-title" class="font-serif text-xl sm:text-2xl font-extrabold text-parchment-900">CONSTRUCTION</h3>
+                                    </div>
+                                    <div id="active-action-cost-badge" class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm shadow-sm">
+                                        <!-- Coût ou Production -->
+                                    </div>
+                                </div>
+
+                                <!-- Contenu dynamique des instructions de l'action -->
+                                <div id="active-action-body" class="space-y-4 text-sm text-parchment-900 relative z-10">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ZONE D'AFFICHAGE DE LA CARTE IMPLANTATION ACTIVE -->
+                        <div id="active-location-container" class="hidden">
+                            <div class="parchment-card rounded-2xl p-4 sm:p-5 border-2 border-roman-teal relative">
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <div class="flex items-center gap-3">
+                                        <div id="loc-direction-icon" class="w-12 h-12 rounded-xl teal-gradient text-white flex items-center justify-center shadow-md">
+                                            <!-- Icône horaire / anti-horaire -->
+                                        </div>
+                                        <div>
+                                            <span class="text-[10px] font-bold uppercase tracking-widest text-roman-teal">Carte Implantation</span>
+                                            <h4 id="loc-region-name" class="font-serif text-xl sm:text-2xl font-extrabold text-parchment-900">ITALIE</h4>
+                                            <p id="loc-direction-text" class="text-xs font-medium text-parchment-800">Sens horaire si impossible</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Priorité de Ressources -->
+                                    <div class="bg-parchment-200/90 px-3.5 py-2 rounded-xl border border-parchment-500/40">
+                                        <div class="text-[10px] font-bold uppercase text-parchment-800 mb-1">Préférence Ressources :</div>
+                                        <div id="loc-resource-priority" class="flex items-center gap-1.5 text-xs font-bold text-parchment-900">
+                                            <!-- Ex: Pierre -> Idée -> Nourriture -->
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="loc-extra-note" class="mt-2.5 text-xs text-parchment-800 bg-parchment-200/60 p-2 rounded-lg hidden"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- JOURNAL / HISTORIQUE DES TOURS -->
+                    <div class="bg-roman-marbleLight/90 rounded-2xl p-5 mosaic-border">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-serif text-base font-bold text-roman-goldLight flex items-center gap-2">
+                                <i data-lucide="scroll-text" class="w-4 h-4 text-roman-gold"></i>
+                                Chroniques de Herobotus (Historique)
+                            </h3>
+                            <button id="btn-undo" onclick="undoLastStep()" disabled class="px-2.5 py-1 rounded-lg bg-roman-marble hover:bg-parchment-800/50 disabled:opacity-40 disabled:pointer-events-none text-parchment-200 border border-parchment-500/40 text-xs font-medium flex items-center gap-1 transition">
+                                <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+                                Annuler le dernier coup
+                            </button>
+                        </div>
+                        <div id="history-log" class="max-h-56 overflow-y-auto space-y-2 pr-1 text-xs">
+                            <div class="text-parchment-400 italic text-center py-4">La partie vient de commencer. Vous jouez le premier tour !</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODALE 1 : SUPRÉMATIE IMPÉRIALE                           -->
+    <!-- ========================================================= -->
+    <div id="supremacy-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-roman-marbleLight rounded-2xl max-w-lg w-full p-6 mosaic-border space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-parchment-500/30 pb-3">
+                <h3 class="font-serif text-xl font-bold text-roman-goldLight flex items-center gap-2">
+                    <i data-lucide="crown" class="w-6 h-6 text-roman-gold"></i>
+                    Suprématie Impériale
+                </h3>
+                <button onclick="closeSupremacyModal()" class="text-parchment-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-sm text-parchment-200">
+                <div class="p-3.5 rounded-xl bg-roman-marble border border-roman-red/50 space-y-2">
+                    <div class="font-bold text-red-300 uppercase text-xs tracking-wider">Étape 1 : Guerre de Herobotus</div>
+                    <p class="text-xs leading-relaxed">
+                        Tirez une carte Implantation pour déterminer la Région ciblée (doit contenir au moins 1 de vos Unités Militaires et 1 des siennes ; sinon suivez la flèche). Herobotus retire <strong>1 de vos unités par symbole Militaire</strong> qu'il possède (Siège &gt; Cavalerie &gt; Infanterie).
+                    </p>
+                    <button onclick="drawSupremacyLocation()" class="w-full py-2.5 px-3 rounded-lg teal-gradient hover:brightness-110 text-white font-semibold text-xs flex items-center justify-center gap-2 transition">
+                        <i data-lucide="compass" class="w-4 h-4"></i>
+                        Tirer la Région de Guerre
+                    </button>
+                    <div id="supremacy-location-result" class="hidden p-2.5 rounded-lg bg-parchment-100 text-parchment-900 font-bold text-center text-sm"></div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-roman-marble border border-parchment-500/40 space-y-1.5">
+                    <div class="font-bold text-roman-goldLight uppercase text-xs tracking-wider">Étape 2 : Décompte de Domination</div>
+                    <p class="text-xs leading-relaxed">
+                        Comptez uniquement les points de <strong>Herobotus</strong> et les <strong>vôtres</strong> (ignorez les points du Joueur Statique lors du décompte).
+                    </p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-roman-marble border border-parchment-500/40 space-y-1.5">
+                    <div class="font-bold text-teal-300 uppercase text-xs tracking-wider">Étape 3 : Renfort du Joueur Statique</div>
+                    <p class="text-xs leading-relaxed">
+                        Une fois la Suprématie résolue, ajoutez <strong>1 Cité et 1 Village</strong> dans chacune des 2 régions du Joueur Statique (<span id="supremacy-static-regions" class="font-semibold text-white"></span>).
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button onclick="closeSupremacyModal()" class="px-5 py-2.5 rounded-xl gold-gradient text-roman-marble font-bold text-sm">
+                    Terminer la Suprématie
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODALE 2 : CALCULATEUR DE SCORE FINAL                     -->
+    <!-- ========================================================= -->
+    <div id="score-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-roman-marbleLight rounded-2xl max-w-2xl w-full p-6 mosaic-border space-y-5 shadow-2xl my-8">
+            <div class="flex items-center justify-between border-b border-parchment-500/30 pb-3">
+                <div>
+                    <h3 class="font-serif text-xl sm:text-2xl font-bold text-roman-goldLight flex items-center gap-2">
+                        <i data-lucide="trophy" class="w-6 h-6 text-roman-gold"></i>
+                        Calcul du Score Final
+                    </h3>
+                    <p class="text-xs text-parchment-400">Barème officiel appliqué : <span id="score-diff-label" class="text-roman-goldLight font-bold">Modéré</span></p>
+                </div>
+                <button onclick="closeScoreModal()" class="text-parchment-400 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Détail ligne par ligne -->
+            <div id="score-breakdown" class="space-y-2 text-sm">
+                <!-- Généré en JS -->
+            </div>
+
+            <!-- Comparaison avec le joueur humain -->
+            <div class="p-4 rounded-xl bg-roman-marble border border-roman-gold/50 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-teal-300 mb-1">Votre Score Final (Joueur Humain)</label>
+                    <input type="number" id="human-final-score" oninput="updateScoreComparison()" placeholder="Entrez vos PV..." class="w-full p-2.5 rounded-lg bg-roman-marbleLight border border-parchment-500/50 text-white font-bold text-lg focus:outline-none focus:border-roman-gold">
+                </div>
+                <div id="winner-banner" class="text-center p-3 rounded-xl bg-parchment-900/40 border border-parchment-500/20">
+                    <span class="text-xs text-parchment-400">Entrez votre score pour comparer</span>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3">
+                <button onclick="closeScoreModal()" class="px-5 py-2.5 rounded-xl bg-roman-marble hover:bg-parchment-800/40 text-parchment-200 border border-parchment-500/40 text-sm font-medium">
+                    Fermer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODALE 3 : AIDE-MÉMOIRE DES RÈGLES SOLO                   -->
+    <!-- ========================================================= -->
+    <div id="rules-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-roman-marbleLight rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col mosaic-border shadow-2xl">
+            <div class="flex items-center justify-between p-5 border-b border-parchment-500/30">
+                <h3 class="font-serif text-xl font-bold text-roman-goldLight flex items-center gap-2">
+                    <i data-lucide="book-open" class="w-5 h-5 text-roman-gold"></i>
+                    Aide-Mémoire : Règles Officielles Herobotus
+                </h3>
+                <button onclick="closeRulesModal()" class="text-parchment-400 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm text-parchment-200 leading-relaxed">
+                <div class="p-3.5 rounded-xl bg-roman-marble/90 border border-parchment-500/30 space-y-1.5">
+                    <h4 class="font-serif font-bold text-roman-goldLight text-base">Règles Générales</h4>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Herobotus n'utilise pas de plateau joueur et n'a pas besoin de prérequis de Piliers de Civilisation pour prendre des Technologies.</li>
+                        <li>Il ne peut jamais obtenir de tuiles <strong>Gouvernement</strong> ou <strong>Âge d'or</strong>.</li>
+                        <li>Il ne gagne des <strong>Merveilles</strong> et <strong>Succès</strong> que via la carte Action <em>Remélanger</em>.</li>
+                        <li>Les <strong>Troubles</strong> ne lui font perdre aucun point en fin de partie.</li>
+                        <li><strong>Jetons Cache :</strong> Lorsqu'il en récupère un en cours de partie, il gagne 1 ressource du type indiqué (si c'est de l'Argent, il prend 1 ressource du type qu'il possède le moins).</li>
+                        <li><strong>Glissement des Marchés :</strong> Avant de remplir les cases vides d'un Marché, faites glisser les cartes restantes à l'opposé de la pioche.</li>
+                    </ul>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-roman-marble/90 border border-parchment-500/30 space-y-1.5">
+                    <h4 class="font-serif font-bold text-roman-goldLight text-base">Placement sur le Plateau</h4>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><strong>Cité :</strong> Sur le jeton Cache de plus grande valeur de la Région (hors Argent). Sinon, sur une Marchandise (1. que personne n'a, 2. que vous seul avez, 3. que lui seul a, 4. que vous avez tous deux). Sinon, hexagone vide aléatoire.</li>
+                        <li><strong>Village :</strong> Adjacent à une de ses Cités, sur une Marchandise selon la même priorité (1 à 4 ci-dessus). S'il n'a pas de Cité ou d'espace libre autour dans la Région, passez à la Région suivante selon la flèche de la carte Implantation.</li>
+                        <li><strong>Unités Militaires :</strong> Placées dans la Région indiquée selon les règles habituelles (adjacentes à ses cités/unités). S'il n'a plus d'unités en stock, il gagne 10 pièces à la place.</li>
+                    </ul>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-roman-marble/90 border border-parchment-500/30 space-y-1.5">
+                    <h4 class="font-serif font-bold text-roman-goldLight text-base">Variante : Herobotus en Multijoueur (Annexe)</h4>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Ignorez le Joueur Statique.</li>
+                        <li>Herobotus ne gère pas de ressources (il ne fait jamais Production et exécute toujours l'action gratuitement).</li>
+                        <li>Il ne prend qu'<strong>une seule carte Technologie</strong> à la fois (pas la carte voisine).</li>
+                        <li>Lors d'une Construction, il ne réalise que le <strong>premier des deux éléments</strong> indiqués (ex: Projet seul, ou Cité seule).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-parchment-500/30 flex justify-end">
+                <button onclick="closeRulesModal()" class="px-5 py-2 rounded-xl gold-gradient text-roman-marble font-bold text-sm">
+                    Compris
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODALE 4 : CONFIRMATION RÉINITIALISATION                  -->
+    <!-- ========================================================= -->
+    <div id="confirm-reset-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-roman-marbleLight rounded-2xl max-w-md w-full p-6 mosaic-border space-y-4 shadow-2xl">
+            <h3 class="font-serif text-lg font-bold text-roman-goldLight">Abandonner la partie en cours ?</h3>
+            <p class="text-sm text-parchment-200">Toutes les ressources, piles et cartes de Herobotus seront réinitialisées pour retourner à l'écran de mise en place.</p>
+            <div class="flex justify-end gap-3 pt-2">
+                <button onclick="closeConfirmReset()" class="px-4 py-2 rounded-xl bg-roman-marble text-parchment-200 border border-parchment-500/40 text-sm">Annuler</button>
+                <button onclick="resetGame()" class="px-4 py-2 rounded-xl bg-roman-red hover:bg-red-700 text-white font-bold text-sm">Réinitialiser</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LOGIQUE JAVASCRIPT ==================== -->
+    <script>
+        // =========================================================================
+        // 1. DONNÉES OFFICIELLES DU JEU (CARTES ACTION, IMPLANTATION, CONSEILLERS)
+        // =========================================================================
+
+        const REGIONS = ["Italie", "Grèce", "Assyrie", "Égypte", "Numidie"];
+
+        // Les 9 Conseillers officiels et leurs compétences sur "Remélanger"
+        const ADVISORS = [
+            { id: "artiste", name: "Artiste", pillar: "Culture (Lyre)", powerType: "TECH", powerLabel: "Effectuer gratuitement une action Technologie" },
+            { id: "philosophe", name: "Philosophe", pillar: "Science (Parchemin)", powerType: "TECH", powerLabel: "Effectuer gratuitement une action Technologie" },
+            { id: "general", name: "Général", pillar: "Militaire (Épée)", powerType: "MILITARY", powerLabel: "Effectuer gratuitement une action Militaire (1 Infanterie + 1 Cavalerie)" },
+            { id: "scribe", name: "Scribe", pillar: "Gouvernement (Balance)", powerType: "MILITARY", powerLabel: "Effectuer gratuitement une action Militaire (1 Infanterie + 1 Cavalerie)" },
+            { id: "magistrat", name: "Magistrat", pillar: "Urbanisme (Temple)", powerType: "BUILD_PROJECT", powerLabel: "Action Construction gratuite (Priorité : Grand Projet & Village)" },
+            { id: "ingenieur", name: "Ingénieur", pillar: "Construction (Marteau)", powerType: "BUILD_CITY", powerLabel: "Action Construction gratuite (Priorité : Cité & Village)" },
+            { id: "marchande", name: "Marchande", pillar: "Commerce (Pièce)", powerType: "MONEY", powerLabel: "Collecter tout l'Argent du Coffre Impôt/Taxe + 10 pièces de la réserve" },
+            { id: "pretresse", name: "Prêtresse", pillar: "Religion (Œil)", powerType: "MONEY", powerLabel: "Collecter tout l'Argent du Coffre Impôt/Taxe + 10 pièces de la réserve" },
+            { id: "agriculteur", name: "Agriculteur", pillar: "Agriculture (Épi)", powerType: "FARM_VILLAGE", powerLabel: "Construire gratuitement 1 Village Agricole" }
+        ];
+
+        // Les 12 Cartes Action officielles (avec leurs lettres de difficulté E, M, C, X)
+        // D'après HB-Action-FR.pdf :
+        // 1-2: Construction (Projet > Cité > Village) [EMCX] x2
+        // 3: Militaire + Technologie [EMCX]
+        // 4-6: Technologie [EMCX] x3
+        // 7: Impôt/Taxe [EMCX]
+        // 8: Population [EMCX]
+        // 9: Remélanger [EMCX]
+        // 10: Militaire [EMCX]
+        // 11: Impôt/Taxe + Construction [EMCX]
+        // 12: Population + Technologie [EMCX]
+        // Note: Certaines cartes varient selon E/M/C/X dans le paquet de 12 pour former 9 cartes actives par niveau :
+        const ACTION_CARDS_DATA = [
+            { id: "act_1", type: "CONSTRUCTION", title: "Construction", diffs: ["E", "M", "C", "X"], cost: "Pierre", secondary: null, buildPriority: "PROJECT_FIRST" },
+            { id: "act_2", type: "CONSTRUCTION", title: "Construction", diffs: ["E", "M", "C"], cost: "Pierre", secondary: null, buildPriority: "PROJECT_FIRST" },
+            { id: "act_3", type: "MIL_TECH", title: "Militaire + Technologie", diffs: ["E", "M", "C", "X"], cost: null, secondary: "TECH", costSecondary: "Idee" },
+            { id: "act_4", type: "TECH", title: "Technologie", diffs: ["E", "M", "C", "X"], cost: "Idee", secondary: null },
+            { id: "act_5", type: "TECH", title: "Technologie", diffs: ["E", "M", "C"], cost: "Idee", secondary: null },
+            { id: "act_6", type: "TECH", title: "Technologie", diffs: ["E", "M"], cost: "Idee", secondary: null },
+            { id: "act_7", type: "TAX", title: "Impôt / Taxe", diffs: ["E", "M", "C", "X"], cost: "Nourriture", secondary: null },
+            { id: "act_8", type: "POPULATION", title: "Population", diffs: ["E", "M", "C", "X"], cost: "Nourriture", secondary: null },
+            { id: "act_9", type: "RESHUFFLE", title: "Remélanger", diffs: ["E", "M", "C", "X"], cost: null, secondary: null },
+            { id: "act_10", type: "MILITARY", title: "Militaire", diffs: ["E", "X"], cost: null, secondary: null },
+            { id: "act_11", type: "TAX_BUILD", title: "Impôt / Taxe + Construction", diffs: ["C", "X"], cost: "Nourriture", secondary: "BUILD", costSecondary: "Pierre", buildPriority: "PROJECT_FIRST" },
+            { id: "act_12", type: "POP_TECH", title: "Population + Technologie", diffs: ["C", "X"], cost: "Nourriture", secondary: "TECH", costSecondary: "Idee" }
+        ];
+
+        // Les 18 Cartes Implantation officielles (HB-Location-FR.pdf & HeroBotus-Rules-FR.pdf)
+        // Chaque région a 3 cartes (avec boussole Berceau de civilisation), plus 2 Pénurie et 1 Remélanger
+        const LOCATION_CARDS_DATA = [
+            // ITALIE (3 cartes)
+            { id: "loc_ita_1", region: "Italie", isCradle: true, dir: "CCW", dirText: "Sens anti-horaire", resPriority: ["Pierre", "Idée", "Nourriture"] },
+            { id: "loc_ita_2", region: "Italie", isCradle: true, dir: "CW",  dirText: "Sens horaire",      resPriority: ["Idée", "Nourriture", "Pierre"] },
+            { id: "loc_ita_3", region: "Italie", isCradle: true, dir: "CCW", dirText: "Sens anti-horaire", resPriority: ["Nourriture", "Pierre", "Idée"] },
+            // GRÈCE (3 cartes)
+            { id: "loc_gre_1", region: "Grèce", isCradle: true, dir: "CCW", dirText: "Sens anti-horaire", resPriority: ["Nourriture", "Idée", "Pierre"] },
+            { id: "loc_gre_2", region: "Grèce", isCradle: true, dir: "CW",  dirText: "Sens horaire",      resPriority: ["Pierre", "Idée", "Nourriture"] },
+            { id: "loc_gre_3", region: "Grèce", isCradle: true, dir: "CW",  dirText: "Sens horaire",      resPriority: ["Idée", "Pierre", "Nourriture"] },
+            // ASSYRIE (3 cartes)
+            { id: "loc_ass_1", region: "Assyrie", isCradle: true, dir: "CCW", dirText: "Sens anti-horaire", resPriority: ["Nourriture", "Pierre", "Idée"] },
+            { id: "loc_ass_2", region: "Assyrie", isCradle: true, dir: "CW",  dirText: "Sens horaire",      resPriority: ["Pierre", "Nourriture", "Idée"] },
+            { id: "loc_ass_3", region: "Assyrie", isCradle: true, dir: "CCW", dirText: "Sens anti-horaire", resPriority: ["Idée", "Nourriture", "Pierre"] },
+            // ÉGYPTE (3 cartes)
+            { id: "loc_egy_1", region: "Égypte", isCradle: true, dir: "CCW", dirText: "Sens anti-horaire", resPriority: ["Pierre", "Idée", "Nourriture"] },
+            { id: "loc_egy_2", region: "Égypte", isCradle: true, dir: "CW",  dirText: "Sens horaire",      resPriority: ["Nourriture", "Idée", "Pierre"] },
+            { id: "loc_egy_3", region: "Égypte", isCradle: true, dir: "CW",  dirText: "Sens horaire",      resPriority: ["Idée", "Pierre", "Nourriture"] },
+            // NUMIDIE (3 cartes)
+            { id: "loc_num_1", region: "Numidie", isCradle: true, dir: "CCW", dirText: "Sens anti-horaire", resPriority: ["Idée", "Pierre", "Nourriture"] },
+            { id: "loc_num_2", region: "Numidie", isCradle: true, dir: "CW",  dirText: "Sens horaire",      resPriority: ["Pierre", "Nourriture", "Idée"] },
+            { id: "loc_num_3", region: "Numidie", isCradle: true, dir: "CCW", dirText: "Sens anti-horaire", resPriority: ["Nourriture", "Pierre", "Idée"] },
+            // PÉNURIE (2 cartes)
+            { id: "loc_pen_1", region: "Pénurie", isCradle: false, dir: "CCW", dirText: "Sens anti-horaire (depuis Berceau)", resPriority: ["Pierre", "Idée", "Nourriture"] },
+            { id: "loc_pen_2", region: "Pénurie", isCradle: false, dir: "CW",  dirText: "Sens horaire (depuis Berceau)",      resPriority: ["Idée", "Nourriture", "Pierre"] },
+            // REMÉLANGER (1 carte)
+            { id: "loc_reshuffle", region: "Remélanger", isCradle: false, dir: "CW", dirText: "Remélange le paquet Implantation", resPriority: ["Nourriture", "Pierre", "Idée"] }
+        ];
+
+        // Règles de scoring et production par difficulté
+        const DIFFICULTY_RULES = {
+            E: { label: "Enfantin (E)", prodGain: 2, techSymbolPV: 3, projectPV: 3, achievementPV: 3, wonderPV: 5, coinDivisor: 20, popDivisor: 10 },
+            M: { label: "Modéré (M)",   prodGain: 3, techSymbolPV: 6, projectPV: 6, achievementPV: 6, wonderPV: 8, coinDivisor: 10, popDivisor: 5 },
+            C: { label: "Coriace (C)",  prodGain: 4, techSymbolPV: 9, projectPV: 9, achievementPV: 9, wonderPV: 12, coinDivisor: 5, popDivisor: 5 },
+            X: { label: "Expert (X)",   prodGain: 4, techSymbolPV: 9, projectPV: 9, achievementPV: 9, wonderPV: 12, coinDivisor: 5, popDivisor: 3 }
+        };
+
+        // =========================================================================
+        // 2. ÉTAT GLOBAL DE L'APPLICATION
+        // =========================================================================
+
+        let setupConfig = {
+            difficulty: "M",
+            expansion: "intermediaire",
+            advisorId: "artiste",
+            heroCradle: "Italie",
+            heroSecond: "Égypte",
+            humanRegion: "Assyrie",
+            staticRegions: ["Grèce", "Numidie"]
+        };
+
+        let gameState = null;
+        let historySnapshots = [];
+
+        // =========================================================================
+        // 3. INITIALISATION DE L'ÉCRAN DE MISE EN PLACE (SETUP)
+        // =========================================================================
+
+        function initSetupUI() {
+            // Remplir le sélecteur de conseillers
+            const advisorSelect = document.getElementById("advisor-select");
+            advisorSelect.innerHTML = ADVISORS.map(a => 
+                `<option value="${a.id}">${a.name} — Pilier : ${a.pillar}</option>`
+            ).join("");
+            updateAdvisorPreview();
+
+            // Remplir les sélecteurs de régions
+            const selects = ["hero-cradle", "hero-second", "human-region"];
+            selects.forEach(id => {
+                const el = document.getElementById(id);
+                el.innerHTML = REGIONS.map(r => `<option value="${r}">${r}</option>`).join("");
+            });
+
+            document.getElementById("hero-cradle").value = setupConfig.heroCradle;
+            document.getElementById("hero-second").value = setupConfig.heroSecond;
+            document.getElementById("human-region").value = setupConfig.humanRegion;
+
+            onRegionChange();
+            calculateStartingResources();
+            lucide.createIcons();
+        }
+
+        function selectDifficulty(diff) {
+            setupConfig.difficulty = diff;
+            document.querySelectorAll(".diff-btn").forEach(btn => {
+                if (btn.dataset.diff === diff) {
+                    btn.className = "diff-btn p-3 rounded-xl border-2 border-roman-gold bg-parchment-500/20 text-left transition";
+                    btn.querySelector("span:first-child").classList.add("text-roman-goldLight");
+                } else {
+                    btn.className = "diff-btn p-3 rounded-xl border border-parchment-500/40 bg-roman-marble/70 hover:border-roman-gold text-left transition";
+                    btn.querySelector("span:first-child").classList.remove("text-roman-goldLight");
+                }
+            });
+        }
+
+        function selectExpansion(exp) {
+            setupConfig.expansion = exp;
+            document.querySelectorAll(".exp-btn").forEach(btn => {
+                if (btn.dataset.exp === exp) {
+                    btn.className = "exp-btn p-3 rounded-xl border-2 border-roman-gold bg-parchment-500/20 text-left transition";
+                    btn.querySelector("div").classList.add("text-roman-goldLight");
+                } else {
+                    btn.className = "exp-btn p-3 rounded-xl border border-parchment-500/40 bg-roman-marble/70 hover:border-roman-gold text-left transition";
+                    btn.querySelector("div").classList.remove("text-roman-goldLight");
+                }
+            });
+        }
+
+        function updateAdvisorPreview() {
+            const id = document.getElementById("advisor-select").value;
+            setupConfig.advisorId = id;
+            const adv = ADVISORS.find(a => a.id === id);
+            document.getElementById("advisor-preview").innerHTML = `
+                <div>
+                    <span class="text-parchment-400">Symbole :</span>
+                    <strong class="text-roman-goldLight">${adv.pillar}</strong>
+                </div>
+                <div class="text-right">
+                    <span class="text-parchment-400">Remélanger :</span>
+                    <strong class="text-parchment-100">${adv.powerLabel}</strong>
+                </div>
+            `;
+        }
+
+        function randomizeStartingRegions() {
+            const shuffled = [...REGIONS].sort(() => Math.random() - 0.5);
+            document.getElementById("hero-cradle").value = shuffled[0];
+            document.getElementById("hero-second").value = shuffled[1];
+            document.getElementById("human-region").value = shuffled[2];
+            onRegionChange();
+        }
+
+        function onRegionChange() {
+            const c1 = document.getElementById("hero-cradle").value;
+            const c2 = document.getElementById("hero-second").value;
+            const h1 = document.getElementById("human-region").value;
+
+            setupConfig.heroCradle = c1;
+            setupConfig.heroSecond = c2;
+            setupConfig.humanRegion = h1;
+
+            const chosen = new Set([c1, c2, h1]);
+            const remaining = REGIONS.filter(r => !chosen.has(r));
+            setupConfig.staticRegions = remaining;
+
+            const staticDisplay = document.getElementById("static-regions-display");
+            const errBox = document.getElementById("setup-error");
+
+            if (chosen.size < 3) {
+                staticDisplay.innerHTML = `<span class="text-red-400">Veuillez sélectionner 3 régions distinctes !</span>`;
+                errBox.textContent = "Herobotus (2 régions) et vous-même (1 région) devez tous commencer dans des régions différentes.";
+                errBox.classList.remove("hidden");
+            } else {
+                errBox.classList.add("hidden");
+                staticDisplay.innerHTML = `1. <span class="text-roman-goldLight">${remaining[0]}</span> (Manufacturier) &nbsp;•&nbsp; 2. <span class="text-roman-goldLight">${remaining[1]}</span> (Agricole)`;
+            }
+        }
+
+        // Calcul exact des ressources de départ selon la règle page 3 :
+        // 3 du jeton de plus grande valeur, 2 du plus petit, 1 du restant (sauf si 5 du même type -> 1 de chaque autre)
+        function calculateStartingResources() {
+            const high = document.getElementById("cache-high").value;
+            const low = document.getElementById("cache-low").value;
+            let res = { Pierre: 0, Nourriture: 0, Idée: 0 };
+
+            res[high] += 3;
+            res[low] += 2;
+
+            const allTypes = ["Idée", "Pierre", "Nourriture"]; // Priorité Idée > Pierre > Nourriture
+            const maxType = Object.keys(res).find(k => res[k] >= 5);
+
+            if (maxType) {
+                allTypes.forEach(t => {
+                    if (t !== maxType) res[t] += 1;
+                });
+            } else {
+                const missing = allTypes.find(t => res[t] === 0);
+                if (missing) {
+                    res[missing] += 1;
+                } else {
+                    // Si par hasard tous ont > 0 (impossible avec 2 caches, mais sécurité)
+                    res["Idée"] += 1;
+                }
+            }
+
+            document.getElementById("starting-resources-preview").innerHTML = `
+                <span class="text-stone-200">Pierre : <strong class="text-white text-sm">${res.Pierre}</strong></span>
+                <span class="text-amber-300">Nourriture : <strong class="text-amber-200 text-sm">${res.Nourriture}</strong></span>
+                <span class="text-sky-300">Idée : <strong class="text-sky-200 text-sm">${res["Idée"]}</strong></span>
+            `;
+            return res;
+        }
+
+        // =========================================================================
+        // 4. CONSTRUCTION DES PAQUETS (RÈGLES EXACTES DE MÉLANGE)
+        // =========================================================================
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Paquet Action : 8 cartes mélangées + Remélanger mélangée avec la carte du dessus placée tout en bas
+        function buildActionDeck(difficulty) {
+            const filtered = ACTION_CARDS_DATA.filter(c => c.diffs.includes(difficulty));
+            const reshuffleCard = filtered.find(c => c.type === "RESHUFFLE");
+            const others = shuffleArray(filtered.filter(c => c.type !== "RESHUFFLE"));
+
+            // Prendre la carte supérieure, mélanger avec Remélanger et placer au bas du paquet
+            const topCard = others.shift();
+            const bottomTwo = shuffleArray([topCard, reshuffleCard]);
+            return [...others, ...bottomTwo];
+        }
+
+        // Paquet Implantation selon niveau d'expansion + Remélanger mélangée avec les 2 premières cartes placée tout en bas
+        function buildLocationDeck(expansion, heroCradle, heroSecond, humanRegion, staticRegions) {
+            const getRegionCards = (regionName, count) => {
+                const pool = shuffleArray(LOCATION_CARDS_DATA.filter(c => c.region === regionName));
+                return pool.slice(0, count);
+            };
+            const shortages = LOCATION_CARDS_DATA.filter(c => c.region === "Pénurie");
+            const reshuffleCard = LOCATION_CARDS_DATA.find(c => c.region === "Remélanger");
+
+            let selected = [];
+
+            if (expansion === "isolationniste") {
+                // 10 cartes : 2 de chaque région de Herobotus (4), 1 de chaque région statique (2), 1 Remélanger,
+                // Note règle p.4: 4 départ Hero + 2 départ Statique + 1 Remélanger + 2 Berceau Hero + 1 Statique hasard = 10
+                // Comme il y a 3 cartes par région max dans le jeu, on prend les 3 cartes du Berceau de Hero, 2 de sa 2e région,
+                // et pour les régions statiques : 2 de l'une (au hasard) et 1 de l'autre, plus 1 Remélanger = 10 cartes.
+                const randStaticIdx = Math.random() < 0.5 ? 0 : 1;
+                selected.push(...getRegionCards(heroCradle, 3));
+                selected.push(...getRegionCards(heroSecond, 2));
+                selected.push(...getRegionCards(staticRegions[randStaticIdx], 2));
+                selected.push(...getRegionCards(staticRegions[1 - randStaticIdx], 1));
+                // Il manque 1 carte pour faire 10 (le livret indique 4+2+1+2+1=10 avec 4 cartes du Berceau en duplicata théorique)
+                const extraCradle = { ...getRegionCards(heroCradle, 1)[0], id: "loc_extra_cradle" };
+                selected.push(extraCradle);
+            } else if (expansion === "intermediaire") {
+                // 15 cartes : 2 de chaque région (10), 1 Remélanger, 2 Pénurie, 1 Berceau Hero, 1 Statique hasard
+                const randStatic = staticRegions[Math.random() < 0.5 ? 0 : 1];
+                REGIONS.forEach(r => {
+                    let count = 2;
+                    if (r === heroCradle) count = 3;
+                    if (r === randStatic) count = 3;
+                    selected.push(...getRegionCards(r, count));
+                });
+                selected.push(...shortages);
+            } else {
+                // Agressif (15 cartes) : 2 de chaque région (10), 1 Remélanger, 1 Pénurie, 1 Joueur Humain, 2 Régions Statiques
+                REGIONS.forEach(r => {
+                    let count = 2;
+                    if (r === humanRegion) count = 3;
+                    if (staticRegions.includes(r)) count = 3;
+                    selected.push(...getRegionCards(r, count));
+                });
+                selected.push(shortages[Math.random() < 0.5 ? 0 : 1]);
+            }
+
+            // Mélanger les cartes sélectionnées (sans Remélanger), prendre les 2 premières, mélanger avec Remélanger et mettre en bas
+            const shuffled = shuffleArray(selected);
+            const topTwo = [shuffled.shift(), shuffled.shift()];
+            const bottomThree = shuffleArray([...topTwo, reshuffleCard]);
+            return [...shuffled, ...bottomThree];
+        }
+
+        // =========================================================================
+        // 5. DÉMARRAGE DE LA PARTIE
+        // =========================================================================
+
+        function startGame() {
+            const chosen = new Set([setupConfig.heroCradle, setupConfig.heroSecond, setupConfig.humanRegion]);
+            if (chosen.size < 3) {
+                onRegionChange();
+                return;
+            }
+
+            const startRes = calculateStartingResources();
+            const advisor = ADVISORS.find(a => a.id === setupConfig.advisorId);
+
+            gameState = {
+                config: { ...setupConfig, advisor },
+                turn: 0,
+                resources: {
+                    Pierre: startRes.Pierre,
+                    Nourriture: startRes.Nourriture,
+                    Idee: startRes["Idée"],
+                    Coins: 0
+                },
+                stats: {
+                    cities: 2,
+                    villages: 0,
+                    techSymbolCards: 0,
+                    techFixedPoints: 0,
+                    projects: 0,
+                    population: 0,
+                    wonders: 0,
+                    achievements: 0
+                },
+                actionDeck: buildActionDeck(setupConfig.difficulty),
+                actionDiscard: [],
+                adjacentToDiscard: null, // null | "POPULATION" | "TAX"
+                locationDeck: buildLocationDeck(
+                    setupConfig.expansion,
+                    setupConfig.heroCradle,
+                    setupConfig.heroSecond,
+                    setupConfig.humanRegion,
+                    setupConfig.staticRegions
+                ),
+                locationDiscard: [],
+                lastActionDisplay: null,
+                lastLocationDisplay: null,
+                logs: []
+            };
+
+            historySnapshots = [];
+
+            // Basculer vers la vue de jeu
+            document.getElementById("setup-view").classList.add("hidden");
+            document.getElementById("game-view").classList.remove("hidden");
+            document.getElementById("btn-score-modal").classList.remove("hidden");
+            document.getElementById("btn-reset-game").classList.remove("hidden");
+
+            renderGameDashboard();
+        }
+
+        function saveSnapshot() {
+            historySnapshots.push(JSON.parse(JSON.stringify(gameState)));
+            if (historySnapshots.length > 25) historySnapshots.shift();
+            document.getElementById("btn-undo").disabled = false;
+        }
+
+        function undoLastStep() {
+            if (historySnapshots.length === 0) return;
+            gameState = historySnapshots.pop();
+            document.getElementById("btn-undo").disabled = historySnapshots.length === 0;
+            renderGameDashboard();
+        }
+
+        // =========================================================================
+        // 6. RENDU DU TABLEAU DE BORD & AJUSTEMENTS MANUELS
+        // =========================================================================
+
+        function adjustStat(key, delta) {
+            saveSnapshot();
+            if (key in gameState.resources) {
+                gameState.resources[key] = Math.max(0, gameState.resources[key] + delta);
+            } else if (key in gameState.stats) {
+                gameState.stats[key] = Math.max(0, gameState.stats[key] + delta);
+            }
+            renderGameDashboard();
+        }
+
+        function calculateLiveScore() {
+            const rules = DIFFICULTY_RULES[gameState.config.difficulty];
+            const s = gameState.stats;
+            const r = gameState.resources;
+
+            const pvBoard = (s.cities + s.villages) * 2;
+            const pvTechSym = s.techSymbolCards * rules.techSymbolPV;
+            const pvTechFix = s.techFixedPoints;
+            const pvProj = s.projects * rules.projectPV;
+            const pvAch = s.achievements * rules.achievementPV;
+            const pvWon = s.wonders * rules.wonderPV;
+            const pvCoins = Math.floor(r.Coins / rules.coinDivisor);
+            const pvPop = Math.floor(s.population / rules.popDivisor);
+
+            return {
+                total: pvBoard + pvTechSym + pvTechFix + pvProj + pvAch + pvWon + pvCoins + pvPop,
+                details: { pvBoard, pvTechSym, pvTechFix, pvProj, pvAch, pvWon, pvCoins, pvPop }
+            };
+        }
+
+        function renderGameDashboard() {
+            const cfg = gameState.config;
+            const rules = DIFFICULTY_RULES[cfg.difficulty];
+
+            // Bandeau supérieur
+            document.getElementById("badge-difficulty").textContent = `Difficulté : ${rules.label}`;
+            document.getElementById("badge-expansion").textContent = `Expansion : ${cfg.expansion.charAt(0).toUpperCase() + cfg.expansion.slice(1)}`;
+            document.getElementById("display-cradle").textContent = cfg.heroCradle;
+            document.getElementById("display-advisor").textContent = cfg.advisor.name;
+            document.getElementById("display-advisor-pillar").textContent = cfg.advisor.pillar;
+            document.getElementById("display-advisor-power").textContent = cfg.advisor.powerLabel;
+
+            // Ressources
+            document.getElementById("res-Pierre").textContent = gameState.resources.Pierre;
+            document.getElementById("res-Nourriture").textContent = gameState.resources.Nourriture;
+            document.getElementById("res-Idee").textContent = gameState.resources.Idee;
+            document.getElementById("res-Coins").textContent = gameState.resources.Coins;
+
+            // Stats & Piles
+            document.getElementById("stat-cities").textContent = gameState.stats.cities;
+            document.getElementById("stat-villages").textContent = gameState.stats.villages;
+            document.getElementById("stat-techSymbolCards").textContent = gameState.stats.techSymbolCards;
+            document.getElementById("stat-techFixedPoints").textContent = gameState.stats.techFixedPoints;
+            document.getElementById("stat-projects").textContent = gameState.stats.projects;
+            document.getElementById("stat-population").textContent = gameState.stats.population;
+            document.getElementById("stat-wonders").textContent = gameState.stats.wonders;
+            document.getElementById("stat-achievements").textContent = gameState.stats.achievements;
+
+            // Estimation Score
+            document.getElementById("live-score-estimate").textContent = calculateLiveScore().total;
+
+            // Compteurs Paquets
+            document.getElementById("action-deck-count").textContent = gameState.actionDeck.length;
+            document.getElementById("location-deck-count").textContent = gameState.locationDeck.length;
+            document.getElementById("turn-counter").textContent = gameState.turn;
+
+            // Zone adjacente à la défausse
+            const adjBox = document.getElementById("adjacent-discard-box");
+            const adjStatus = document.getElementById("adjacent-discard-status");
+            if (gameState.adjacentToDiscard === "POPULATION") {
+                adjBox.className = "p-2.5 rounded-lg bg-amber-900/40 border border-amber-500/60 text-xs flex items-center justify-between";
+                adjStatus.innerHTML = `<span class="text-amber-300">Carte POPULATION (Prochain Impôt = Armée !)</span>`;
+            } else if (gameState.adjacentToDiscard === "TAX") {
+                adjBox.className = "p-2.5 rounded-lg bg-red-900/40 border border-red-500/60 text-xs flex items-center justify-between";
+                adjStatus.innerHTML = `<span class="text-red-300">Carte IMPÔT/TAXE (Prochaine Pop. = Armée !)</span>`;
+            } else {
+                adjBox.className = "p-2.5 rounded-lg bg-roman-marbleLight/80 border border-parchment-500/30 text-xs flex items-center justify-between";
+                adjStatus.innerHTML = `<span class="text-parchment-400">Aucune carte</span>`;
+            }
+
+            // Affichage de la carte Action active
+            const actionContainer = document.getElementById("active-action-container");
+            if (gameState.lastActionDisplay) {
+                actionContainer.classList.remove("hidden");
+                document.getElementById("active-action-title").textContent = gameState.lastActionDisplay.title;
+                document.getElementById("active-action-cost-badge").innerHTML = gameState.lastActionDisplay.badgeHtml;
+                document.getElementById("active-action-cost-badge").className = `px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm shadow-sm ${gameState.lastActionDisplay.badgeClass}`;
+                document.getElementById("active-action-body").innerHTML = gameState.lastActionDisplay.bodyHtml;
+            } else {
+                actionContainer.classList.add("hidden");
+            }
+
+            // Affichage de la carte Implantation active
+            const locContainer = document.getElementById("active-location-container");
+            if (gameState.lastLocationDisplay) {
+                const loc = gameState.lastLocationDisplay;
+                locContainer.classList.remove("hidden");
+                document.getElementById("loc-region-name").textContent = loc.region.toUpperCase();
+                document.getElementById("loc-direction-text").textContent = loc.dirText;
+                document.getElementById("loc-direction-icon").innerHTML = loc.dir === "CW"
+                    ? `<i data-lucide="rotate-cw" class="w-6 h-6"></i>`
+                    : `<i data-lucide="rotate-ccw" class="w-6 h-6"></i>`;
+                document.getElementById("loc-resource-priority").innerHTML = loc.resPriority.map((r, i) => 
+                    `<span class="px-2 py-0.5 rounded bg-white/80 shadow-xs">${i+1}. ${r}</span>`
+                ).join(`<span class="text-parchment-500">→</span>`);
+
+                const extraNote = document.getElementById("loc-extra-note");
+                if (loc.extraNote) {
+                    extraNote.textContent = loc.extraNote;
+                    extraNote.classList.remove("hidden");
+                } else {
+                    extraNote.classList.add("hidden");
+                }
+            } else {
+                locContainer.classList.add("hidden");
+            }
+
+            // Historique
+            const logEl = document.getElementById("history-log");
+            if (gameState.logs.length === 0) {
+                logEl.innerHTML = `<div class="text-parchment-400 italic text-center py-4">La partie vient de commencer. Vous jouez le premier tour !</div>`;
+            } else {
+                logEl.innerHTML = gameState.logs.map(l => `
+                    <div class="p-2.5 rounded-lg bg-roman-marble/80 border border-parchment-500/20 flex items-start justify-between gap-2">
+                        <div>
+                            <span class="font-bold text-roman-goldLight">[Tour ${l.turn}]</span>
+                            <span class="text-parchment-100">${l.text}</span>
+                        </div>
+                        <span class="text-[10px] text-parchment-400 shrink-0">${l.time}</span>
+                    </div>
+                `).join("");
+            }
+
+            lucide.createIcons();
+        }
+
+        function addLog(text) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+            gameState.logs.unshift({ turn: gameState.turn, text, time: timeStr });
+        }
+
+        // =========================================================================
+        // 7. LOGIQUE DU PAQUET IMPLANTATION
+        // =========================================================================
+
+        function drawLocationCard(silent = false) {
+            if (!silent) saveSnapshot();
+
+            if (gameState.locationDeck.length === 0) {
+                gameState.locationDeck = buildLocationDeck(
+                    gameState.config.expansion,
+                    gameState.config.heroCradle,
+                    gameState.config.heroSecond,
+                    gameState.config.humanRegion,
+                    gameState.config.staticRegions
+                );
+            }
+
+            let card = gameState.locationDeck.shift();
+            let extraNote = "";
+
+            if (card.region === "Remélanger") {
+                // Remélanger le paquet Implantation (règle p.6) et repiocher immédiatement
+                gameState.locationDeck = buildLocationDeck(
+                    gameState.config.expansion,
+                    gameState.config.heroCradle,
+                    gameState.config.heroSecond,
+                    gameState.config.humanRegion,
+                    gameState.config.staticRegions
+                );
+                card = gameState.locationDeck.shift();
+                extraNote = "La carte Remélanger d'Implantation a été piochée : le paquet Implantation a été reconstruit avant de tirer cette carte.";
+            } else {
+                gameState.locationDiscard.push(card);
+            }
+
+            if (card.region === "Pénurie") {
+                extraNote += (extraNote ? " " : "") + `PÉNURIE : Placez dans la Région où Herobotus a le moins de Cités (en cas d'égalité, partez de son Berceau : ${gameState.config.heroCradle} et suivez la flèche).`;
+            }
+
+            gameState.lastLocationDisplay = { ...card, extraNote };
+
+            if (!silent) {
+                addLog(`Implantation piochée : <strong>${card.region}</strong> (${card.dirText}).`);
+                renderGameDashboard();
+            }
+            return card;
+        }
+
+        // =========================================================================
+        // 8. LOGIQUE DU TOUR DE HEROBOTUS (PAQUET ACTION)
+        // =========================================================================
+
+        function drawActionCard() {
+            saveSnapshot();
+            gameState.turn += 1;
+
+            if (gameState.actionDeck.length === 0) {
+                gameState.actionDeck = buildActionDeck(gameState.config.difficulty);
+            }
+
+            const card = gameState.actionDeck.shift();
+            const rules = DIFFICULTY_RULES[gameState.config.difficulty];
+            const advisor = gameState.config.advisor;
+
+            let title = card.title;
+            let badgeHtml = "";
+            let badgeClass = "";
+            let bodyHtml = "";
+            let logSummary = "";
+
+            // --- CAS 1 : CARTE REMÉLANGER ---
+            if (card.type === "RESHUFFLE") {
+                title = "REMÉLANGER LE PAQUET ACTION";
+                badgeHtml = "Action Spéciale";
+                badgeClass = "bg-roman-gold text-roman-marble";
+
+                // 1. Compétence du Conseiller
+                let advisorBlock = "";
+                if (advisor.powerType === "TECH") {
+                    advisorBlock = buildTechInstructionsHtml(advisor, true);
+                } else if (advisor.powerType === "MILITARY") {
+                    const loc = drawLocationCard(true);
+                    advisorBlock = buildMilitaryInstructionsHtml(loc, true);
+                } else if (advisor.powerType === "BUILD_PROJECT") {
+                    const loc = drawLocationCard(true);
+                    advisorBlock = buildConstructionInstructionsHtml(advisor, loc, "PROJECT_FIRST", true);
+                } else if (advisor.powerType === "BUILD_CITY") {
+                    const loc = drawLocationCard(true);
+                    advisorBlock = buildConstructionInstructionsHtml(advisor, loc, "CITY_FIRST", true);
+                } else if (advisor.powerType === "MONEY") {
+                    gameState.resources.Coins += 10;
+                    advisorBlock = `
+                        <div class="p-3 rounded-xl bg-amber-100 border border-amber-400">
+                            <div class="font-bold text-amber-950">Compétence (${advisor.name}) : Collecte d'Impôt</div>
+                            <p class="mt-1">Herobotus gagne automatiquement <strong>+10 pièces</strong> de la réserve (ajoutées à son trésor) <strong>PLUS tout l'Argent</strong> présent dans le Coffre Impôt/Taxe (ajoutez le contenu du coffre manuellement).</p>
+                        </div>`;
+                } else if (advisor.powerType === "FARM_VILLAGE") {
+                    const loc = drawLocationCard(true);
+                    advisorBlock = `
+                        <div class="p-3 rounded-xl bg-emerald-100 border border-emerald-400">
+                            <div class="font-bold text-emerald-950">Compétence (${advisor.name}) : Village Agricole</div>
+                            <p class="mt-1">Herobotus construit gratuitement <strong>1 Village Agricole</strong> en <strong>${loc.region}</strong> (${loc.dirText}).</p>
+                            <button onclick="quickConfirmBuild('VILLAGE')" class="mt-2 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold">+1 Village enregistré</button>
+                        </div>`;
+                }
+
+                // 2. Gain Merveille ou Succès de Civilisation
+                // Règle p.8 : Gagne 1 Merveille aléatoire. S'il a plus de Merveilles que de Succès, il gagne 1 Succès aléatoire à la place.
+                const gainAchievement = gameState.stats.wonders > gameState.stats.achievements;
+                let tileText = "";
+                if (!gainAchievement) {
+                    gameState.stats.wonders += 1;
+                    tileText = `Herobotus gagne <strong>1 Tuile Merveille aléatoire</strong> (+1 ajouté à son inventaire). Placez-la sur un hexagone inoccupé de la Région où il a le plus d'influence (en ignorant les restrictions de terrain).`;
+                } else {
+                    gameState.stats.achievements += 1;
+                    tileText = `Comme Herobotus possède déjà plus de Merveilles que de Succès, il gagne <strong>1 Tuile Succès de Civilisation aléatoire</strong> (+1 ajouté à son inventaire).`;
+                }
+
+                // 3. Reconstruire le paquet Action
+                gameState.actionDeck = buildActionDeck(gameState.config.difficulty);
+                gameState.actionDiscard = [];
+
+                bodyHtml = `
+                    <div class="space-y-3">
+                        <div class="font-bold text-parchment-900 uppercase text-xs tracking-wider">1. Compétence gratuite du Conseiller (${advisor.name}) :</div>
+                        ${advisorBlock}
+                        <div class="p-3 rounded-xl bg-parchment-200 border border-parchment-500/50">
+                            <div class="font-bold text-parchment-900 uppercase text-xs tracking-wider mb-1">2. Tuile Merveille / Succès :</div>
+                            <p>${tileText}</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-roman-teal/15 border border-roman-teal/40 text-xs font-semibold text-roman-teal">
+                            ✓ Le paquet Action a été entièrement remélangé (carte Remélanger glissée avec les 2 dernières cartes).
+                        </div>
+                    </div>
+                `;
+                logSummary = `<strong>Remélanger</strong> (${advisor.name}) + gain de 1 ${gainAchievement ? "Succès" : "Merveille"}.`;
+            }
+
+            // --- CAS 2 : CARTE CONSTRUCTION ---
+            else if (card.type === "CONSTRUCTION") {
+                gameState.actionDiscard.push(card);
+                if (gameState.resources.Pierre >= 1) {
+                    gameState.resources.Pierre -= 1;
+                    badgeHtml = "Coût : -1 Pierre payée";
+                    badgeClass = "bg-stone-700 text-white";
+                    const loc = drawLocationCard(true);
+                    bodyHtml = buildConstructionInstructionsHtml(advisor, loc, "PROJECT_FIRST", false);
+                    logSummary = `<strong>Construction</strong> (-1 Pierre) en ${loc.region}.`;
+                } else {
+                    gameState.resources.Pierre += rules.prodGain;
+                    badgeHtml = `Ressource manquante → PRODUCTION (+${rules.prodGain} Pierres)`;
+                    badgeClass = "bg-roman-teal text-white";
+                    bodyHtml = buildProductionHtml("Pierre", rules.prodGain);
+                    logSummary = `<strong>Production</strong> (+${rules.prodGain} Pierres, faute de Pierre pour Construction).`;
+                }
+            }
+
+            // --- CAS 3 : CARTE TECHNOLOGIE ---
+            else if (card.type === "TECH") {
+                gameState.actionDiscard.push(card);
+                if (gameState.resources.Idee >= 1) {
+                    gameState.resources.Idee -= 1;
+                    badgeHtml = "Coût : -1 Idée payée";
+                    badgeClass = "bg-sky-700 text-white";
+                    bodyHtml = buildTechInstructionsHtml(advisor, false);
+                    logSummary = `<strong>Technologie</strong> (-1 Idée).`;
+                } else {
+                    gameState.resources.Idee += rules.prodGain;
+                    badgeHtml = `Ressource manquante → PRODUCTION (+${rules.prodGain} Idées)`;
+                    badgeClass = "bg-roman-teal text-white";
+                    bodyHtml = buildProductionHtml("Idée", rules.prodGain);
+                    logSummary = `<strong>Production</strong> (+${rules.prodGain} Idées, faute d'Idée pour Technologie).`;
+                }
+            }
+
+            // --- CAS 4 : CARTE MILITAIRE (SANS COÛT) ---
+            else if (card.type === "MILITARY") {
+                gameState.actionDiscard.push(card);
+                badgeHtml = "Gratuit (0 ressource)";
+                badgeClass = "bg-roman-olive text-white";
+                const loc = drawLocationCard(true);
+                bodyHtml = buildMilitaryInstructionsHtml(loc, false);
+                logSummary = `<strong>Militaire</strong> (1 Infanterie + 1 Cavalerie) en ${loc.region}.`;
+            }
+
+            // --- CAS 5 : CARTE MILITAIRE + TECHNOLOGIE ---
+            else if (card.type === "MIL_TECH") {
+                gameState.actionDiscard.push(card);
+                const loc = drawLocationCard(true);
+                let secondHtml = "";
+                if (gameState.resources.Idee >= 1) {
+                    gameState.resources.Idee -= 1;
+                    badgeHtml = "Militaire + Tech (-1 Idée)";
+                    badgeClass = "bg-roman-olive text-white";
+                    secondHtml = buildTechInstructionsHtml(advisor, false);
+                    logSummary = `<strong>Militaire</strong> (${loc.region}) + <strong>Technologie</strong> (-1 Idée).`;
+                } else {
+                    gameState.resources.Idee += rules.prodGain;
+                    badgeHtml = `Militaire + Prod (+${rules.prodGain} Idées)`;
+                    badgeClass = "bg-roman-teal text-white";
+                    secondHtml = buildProductionHtml("Idée", rules.prodGain);
+                    logSummary = `<strong>Militaire</strong> (${loc.region}) + <strong>Production</strong> (+${rules.prodGain} Idées).`;
+                }
+                bodyHtml = `
+                    <div class="space-y-4">
+                        <div>
+                            <div class="font-bold uppercase text-xs text-roman-olive mb-1">Action 1 : Militaire (Gratuite)</div>
+                            ${buildMilitaryInstructionsHtml(loc, false)}
+                        </div>
+                        <hr class="border-parchment-500/40">
+                        <div>
+                            <div class="font-bold uppercase text-xs text-sky-800 mb-1">Action 2 : Technologie</div>
+                            ${secondHtml}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // --- CAS 6 : POPULATION OU IMPÔT/TAXE (ET VARIANTES DOUBLE ACTION C/X) ---
+            else if (["POPULATION", "TAX", "TAX_BUILD", "POP_TECH"].includes(card.type)) {
+                const isPop = card.type === "POPULATION" || card.type === "POP_TECH";
+                const primaryType = isPop ? "POPULATION" : "TAX";
+                const oppositeType = isPop ? "TAX" : "POPULATION";
+
+                let primaryHtml = "";
+                let primaryLog = "";
+
+                // Vérifier si l'autre type se trouve à côté de la défausse
+                if (gameState.adjacentToDiscard === oppositeType) {
+                    // Déclenche 1 Unité Militaire gratuite et défausse la carte !
+                    gameState.adjacentToDiscard = null;
+                    gameState.actionDiscard.push(card);
+                    const loc = drawLocationCard(true);
+                    badgeHtml = "Déclenchement Militaire (0 Nourriture)";
+                    badgeClass = "bg-roman-olive text-white";
+                    primaryHtml = `
+                        <div class="p-3.5 rounded-xl bg-emerald-100 border border-emerald-500 space-y-1.5">
+                            <div class="font-bold text-emerald-950">Combo Défausse ! Une carte ${oppositeType === "TAX" ? "Impôt/Taxe" : "Population"} était à côté de la défausse :</div>
+                            <p>Herobotus ne paie pas de Nourriture et ne prend pas de carte ${isPop ? "Population" : "Impôt/Taxe"}. À la place, il place <strong>1 Unité Militaire</strong> (Infanterie ou Cavalerie) en <strong>${loc.region}</strong> (${loc.dirText}). La carte est défaussée normalement.</p>
+                        </div>
+                    `;
+                    primaryLog = `<strong>Combo ${isPop ? "Population" : "Impôt/Taxe"}</strong> → Pose 1 Unité Militaire en ${loc.region}`;
+                } else {
+                    // Sinon : vérifier 1 Nourriture
+                    if (gameState.resources.Nourriture >= 1) {
+                        gameState.resources.Nourriture -= 1;
+                        gameState.adjacentToDiscard = primaryType; // Placée à côté de la défausse
+                        badgeHtml = "Coût : -1 Nourriture payée";
+                        badgeClass = "bg-amber-700 text-white";
+
+                        if (isPop) {
+                            primaryHtml = `
+                                <div class="p-3.5 rounded-xl bg-amber-100/80 border border-amber-400 space-y-2">
+                                    <div class="font-bold text-amber-950">Action Population (Carte placée à côté de la défausse) :</div>
+                                    <ul class="list-disc pl-5 space-y-1">
+                                        <li>Prenez la carte <strong>Population dont le gain est le plus élevé</strong> dans le Marché et ajoutez-la à la pile Population de Herobotus.</li>
+                                        <li>Ajoutez le gain de population ci-dessous pour le décompte final :</li>
+                                    </ul>
+                                    <div class="flex flex-wrap gap-2 pt-1">
+                                        <button onclick="quickAddPop(1)" class="px-3 py-1 rounded bg-amber-700 hover:bg-amber-600 text-white text-xs font-bold">+1 Pop.</button>
+                                        <button onclick="quickAddPop(2)" class="px-3 py-1 rounded bg-amber-700 hover:bg-amber-600 text-white text-xs font-bold">+2 Pop.</button>
+                                        <button onclick="quickAddPop(3)" class="px-3 py-1 rounded bg-amber-700 hover:bg-amber-600 text-white text-xs font-bold">+3 Pop.</button>
+                                    </div>
+                                </div>
+                            `;
+                            primaryLog = `<strong>Population</strong> (-1 Nourriture)`;
+                        } else {
+                            gameState.resources.Coins += 10;
+                            primaryHtml = `
+                                <div class="p-3.5 rounded-xl bg-red-100/80 border border-red-400 space-y-2">
+                                    <div class="font-bold text-red-950">Action Impôt & Taxe (Carte placée à côté de la défausse) :</div>
+                                    <ul class="list-disc pl-5 space-y-1">
+                                        <li>Sélectionnez la carte Impôt & Taxe provoquant <strong>le moins de Trouble</strong> (en cas d'égalité, celle de gauche) et retirez-la du jeu.</li>
+                                        <li>Herobotus gagne automatiquement <strong>+10 pièces</strong> (déjà ajoutées à son trésor) <strong>PLUS tout l'Argent</strong> présent dans le Coffre Impôt/Taxe (ajoutez le coffre manuellement).</li>
+                                    </ul>
+                                </div>
+                            `;
+                            primaryLog = `<strong>Impôt/Taxe</strong> (-1 Nourriture, +10 pièces + coffre)`;
+                        }
+                    } else {
+                        gameState.actionDiscard.push(card);
+                        gameState.resources.Nourriture += rules.prodGain;
+                        badgeHtml = `Ressource manquante → PRODUCTION (+${rules.prodGain} Nourritures)`;
+                        badgeClass = "bg-roman-teal text-white";
+                        primaryHtml = buildProductionHtml("Nourriture", rules.prodGain);
+                        primaryLog = `<strong>Production</strong> (+${rules.prodGain} Nourritures)`;
+                    }
+                }
+
+                // Gestion de la 2ème action si carte double (C/X)
+                if (card.secondary === "BUILD") {
+                    let secHtml = "";
+                    if (gameState.resources.Pierre >= 1) {
+                        gameState.resources.Pierre -= 1;
+                        const loc = drawLocationCard(true);
+                        secHtml = buildConstructionInstructionsHtml(advisor, loc, "PROJECT_FIRST", false);
+                        logSummary = `${primaryLog} + <strong>Construction</strong> (-1 Pierre, ${loc.region}).`;
+                    } else {
+                        gameState.resources.Pierre += rules.prodGain;
+                        secHtml = buildProductionHtml("Pierre", rules.prodGain);
+                        logSummary = `${primaryLog} + <strong>Production</strong> (+${rules.prodGain} Pierres).`;
+                    }
+                    bodyHtml = `
+                        <div class="space-y-4">
+                            <div>${primaryHtml}</div>
+                            <hr class="border-parchment-500/40">
+                            <div>
+                                <div class="font-bold uppercase text-xs text-stone-800 mb-1">Action 2 : Construction</div>
+                                ${secHtml}
+                            </div>
+                        </div>
+                    `;
+                } else if (card.secondary === "TECH") {
+                    let secHtml = "";
+                    if (gameState.resources.Idee >= 1) {
+                        gameState.resources.Idee -= 1;
+                        secHtml = buildTechInstructionsHtml(advisor, false);
+                        logSummary = `${primaryLog} + <strong>Technologie</strong> (-1 Idée).`;
+                    } else {
+                        gameState.resources.Idee += rules.prodGain;
+                        secHtml = buildProductionHtml("Idée", rules.prodGain);
+                        logSummary = `${primaryLog} + <strong>Production</strong> (+${rules.prodGain} Idées).`;
+                    }
+                    bodyHtml = `
+                        <div class="space-y-4">
+                            <div>${primaryHtml}</div>
+                            <hr class="border-parchment-500/40">
+                            <div>
+                                <div class="font-bold uppercase text-xs text-sky-800 mb-1">Action 2 : Technologie</div>
+                                ${secHtml}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    bodyHtml = primaryHtml;
+                    logSummary = `${primaryLog}.`;
+                }
+            }
+
+            // Rappel glissement des marchés
+            bodyHtml += `
+                <div class="mt-3 pt-2 border-t border-parchment-500/30 text-[11px] text-parchment-800 flex items-center gap-1.5">
+                    <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Rappel : Faites glisser les cartes restantes des Marchés à l'opposé du paquet avant de compléter les cases vides.</span>
+                </div>
+            `;
+
+            gameState.lastActionDisplay = { title, badgeHtml, badgeClass, bodyHtml };
+            addLog(logSummary);
+            renderGameDashboard();
+        }
+
+        // =========================================================================
+        // 9. TEMPLATES HTML DÉTAILLÉS POUR CHAQUE TYPE D'ACTION
+        // =========================================================================
+
+        function buildProductionHtml(resourceName, amount) {
+            return `
+                <div class="p-3.5 rounded-xl bg-teal-100/90 border border-teal-500 space-y-1">
+                    <div class="font-bold text-teal-950">Action Production Automatique !</div>
+                    <p>Herobotus ne possédait pas de <strong>${resourceName}</strong> pour payer le coût de l'action. Il effectue donc une action <strong>Production</strong> et gagne automatiquement <strong>+${amount} ${resourceName}</strong> (déjà ajoutées à son inventaire).</p>
+                </div>
+            `;
+        }
+
+        function buildConstructionInstructionsHtml(advisor, loc, mode, isFree) {
+            const isCityFirst = mode === "CITY_FIRST";
+            return `
+                <div class="p-3.5 rounded-xl bg-stone-200/80 border border-stone-400 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-bold text-stone-900">Région cible : <span class="text-roman-red underline">${loc.region}</span> (${loc.dirText})</span>
+                        <span class="text-xs bg-stone-300 px-2 py-0.5 rounded font-semibold">Égalité : Pilier ${advisor.pillar} → + à droite</span>
+                    </div>
+
+                    <p class="text-xs text-stone-800">Effectuez la <strong>première option possible</strong> dans l'ordre ci-dessous :</p>
+
+                    <ol class="space-y-2 text-xs sm:text-sm">
+                        <li class="p-2 rounded-lg ${!isCityFirst ? 'bg-white/90 border border-stone-400 font-medium' : 'bg-stone-100/70'}">
+                            <strong>${!isCityFirst ? '1' : '2'}. Grand Projet & Village :</strong> Prend 1 carte Grand Projet (pilier ${advisor.pillar}, sinon + à droite) et 1 carte Village (retirée du jeu). Place 1 Village en <strong>${loc.region}</strong> (si pas de carte Village au Marché, place le type dont il a le <em>moins</em> en stock).
+                        </li>
+                        <li class="p-2 rounded-lg ${isCityFirst ? 'bg-white/90 border border-stone-400 font-medium' : 'bg-stone-100/70'}">
+                            <strong>${isCityFirst ? '1' : '2'}. Cité & Village :</strong> Prend 1 carte Cité et 1 carte Village (retirées du jeu + ajoutez de l'Argent au Coffre Impôt/Taxe). Place 1 Cité et 1 Village en <strong>${loc.region}</strong> (si pas de carte Village au Marché, place le type dont il a le <em>plus</em> en stock).
+                        </li>
+                        <li class="p-2 rounded-lg bg-stone-100/70">
+                            <strong>3. Village & +1 Pierre :</strong> Prend 1 carte Village (retirée du jeu), place 1 Village en <strong>${loc.region}</strong> et gagne <strong>+1 Pierre</strong>.
+                        </li>
+                    </ol>
+
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button onclick="quickConfirmBuild('PROJECT_VILLAGE')" class="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-white text-xs font-bold">+1 Projet & +1 Village</button>
+                        <button onclick="quickConfirmBuild('CITY_VILLAGE')" class="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-white text-xs font-bold">+1 Cité & +1 Village</button>
+                        <button onclick="quickConfirmBuild('VILLAGE_STONE')" class="px-2.5 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-600 text-white text-xs font-bold">+1 Village & +1 Pierre</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildTechInstructionsHtml(advisor, isFree) {
+            return `
+                <div class="p-3.5 rounded-xl bg-sky-100/80 border border-sky-400 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-bold text-sky-950">Choisir une carte Technologie ${isFree ? "(Gratuite)" : ""} :</span>
+                        <span class="text-xs bg-sky-200 px-2 py-0.5 rounded font-semibold text-sky-950">Égalité : Pilier ${advisor.pillar} → + à gauche</span>
+                    </div>
+
+                    <ol class="list-decimal pl-5 space-y-1 text-xs sm:text-sm text-sky-950">
+                        <li>Carte portant une icône <strong>? PV</strong> (PV/Symbole) en bas à gauche.</li>
+                        <li>Carte portant une icône <strong>2 PV ou 3 PV</strong> (PV Fixes) en bas à gauche.</li>
+                        <li>Carte ayant <strong>le plus de symboles de Piliers</strong> en bas à droite.</li>
+                    </ol>
+
+                    <p class="text-xs bg-white/80 p-2 rounded-lg border border-sky-300 text-sky-950">
+                        <strong>Important :</strong> Herobotus prend la carte choisie <strong>AINSI QUE celle située immédiatement à sa gauche</strong> (ou à sa droite si elle est tout à gauche). Conservez uniquement celles avec une icône de PV dans ses piles ; retirez du jeu celles sans PV.
+                    </p>
+
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button onclick="quickAddTech('SYMBOL')" class="px-2.5 py-1.5 rounded-lg bg-sky-800 hover:bg-sky-700 text-white text-xs font-bold">+1 Carte (? PV)</button>
+                        <button onclick="quickAddTech('FIXED_2')" class="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold">+2 PV Fixes</button>
+                        <button onclick="quickAddTech('FIXED_3')" class="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold">+3 PV Fixes</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildMilitaryInstructionsHtml(loc, isFree) {
+            return `
+                <div class="p-3.5 rounded-xl bg-emerald-100/80 border border-emerald-400 space-y-1.5">
+                    <div class="font-bold text-emerald-950">Déploiement Militaire en <span class="text-roman-red underline">${loc.region}</span> (${loc.dirText}) :</div>
+                    <p class="text-xs sm:text-sm text-emerald-950">
+                        Placez <strong>1 Infanterie et 1 Cavalerie</strong> dans la Région indiquée (en suivant les règles de placement habituelles).
+                    </p>
+                    <p class="text-xs text-emerald-900 italic">
+                        • S'il ne lui reste qu'une seule unité en stock, placez-la.<br>
+                        • S'il n'a plus aucune unité en stock, cliquez ici pour lui donner 10 pièces :
+                        <button onclick="adjustStat('Coins', 10)" class="ml-1 px-2 py-0.5 rounded bg-yellow-600 text-white font-bold text-xs">+10 Pièces</button>
+                    </p>
+                </div>
+            `;
+        }
+
+        // Boutons d'action rapide dans la carte active pour fluidifier l'expérience
+        function quickConfirmBuild(type) {
+            saveSnapshot();
+            if (type === "PROJECT_VILLAGE") {
+                gameState.stats.projects += 1;
+                gameState.stats.villages += 1;
+                addLog("Mise à jour inventaire : +1 Grand Projet, +1 Village.");
+            } else if (type === "CITY_VILLAGE") {
+                gameState.stats.cities += 1;
+                gameState.stats.villages += 1;
+                addLog("Mise à jour inventaire : +1 Cité, +1 Village.");
+            } else if (type === "VILLAGE_STONE") {
+                gameState.stats.villages += 1;
+                gameState.resources.Pierre += 1;
+                addLog("Mise à jour inventaire : +1 Village, +1 Pierre.");
+            } else if (type === "VILLAGE") {
+                gameState.stats.villages += 1;
+                addLog("Mise à jour inventaire : +1 Village Agricole.");
+            }
+            renderGameDashboard();
+        }
+
+        function quickAddTech(type) {
+            saveSnapshot();
+            if (type === "SYMBOL") {
+                gameState.stats.techSymbolCards += 1;
+                addLog("Mise à jour inventaire : +1 Carte Technologie (? PV).");
+            } else if (type === "FIXED_2") {
+                gameState.stats.techFixedPoints += 2;
+                addLog("Mise à jour inventaire : +2 PV sur pile Technologie PV Fixes.");
+            } else if (type === "FIXED_3") {
+                gameState.stats.techFixedPoints += 3;
+                addLog("Mise à jour inventaire : +3 PV sur pile Technologie PV Fixes.");
+            }
+            renderGameDashboard();
+        }
+
+        function quickAddPop(amount) {
+            saveSnapshot();
+            gameState.stats.population += amount;
+            addLog(`Mise à jour inventaire : +${amount} Population.`);
+            renderGameDashboard();
+        }
+
+        // =========================================================================
+        // 10. MODALES (SUPRÉMATIE, SCORE FINAL, RÈGLES, RESET)
+        // =========================================================================
+
+        function openImperialSupremacyModal() {
+            document.getElementById("supremacy-static-regions").textContent = gameState.config.staticRegions.join(" et ");
+            document.getElementById("supremacy-location-result").classList.add("hidden");
+            document.getElementById("supremacy-modal").classList.remove("hidden");
+        }
+
+        function closeSupremacyModal() {
+            document.getElementById("supremacy-modal").classList.add("hidden");
+        }
+
+        function drawSupremacyLocation() {
+            const loc = drawLocationCard(false);
+            const resBox = document.getElementById("supremacy-location-result");
+            resBox.textContent = `Région ciblée : ${loc.region.toUpperCase()} (${loc.dirText})`;
+            resBox.classList.remove("hidden");
+        }
+
+        function openScoreModal() {
+            const rules = DIFFICULTY_RULES[gameState.config.difficulty];
+            const scoreData = calculateLiveScore();
+            const d = scoreData.details;
+            const s = gameState.stats;
+            const r = gameState.resources;
+
+            document.getElementById("score-diff-label").textContent = rules.label;
+
+            const rows = [
+                { label: `Cités (${s.cities}) et Villages (${s.villages}) × 2 PV`, val: d.pvBoard },
+                { label: `Cartes Technologie (? PV/Symbole) : ${s.techSymbolCards} × ${rules.techSymbolPV} PV`, val: d.pvTechSym },
+                { label: `Cartes Technologie (PV Fixes) : total direct`, val: d.pvTechFix },
+                { label: `Cartes Grand Projet : ${s.projects} × ${rules.projectPV} PV`, val: d.pvProj },
+                { label: `Tuiles Succès de Civilisation : ${s.achievements} × ${rules.achievementPV} PV`, val: d.pvAch },
+                { label: `Tuiles Merveille : ${s.wonders} × ${rules.wonderPV} PV`, val: d.pvWon },
+                { label: `Trésor (${r.Coins} pièces ÷ ${rules.coinDivisor})`, val: d.pvCoins },
+                { label: `Population (${s.population} pop. ÷ ${rules.popDivisor})`, val: d.pvPop }
+            ];
+
+            document.getElementById("score-breakdown").innerHTML = rows.map(row => `
+                <div class="flex items-center justify-between p-2.5 rounded-lg bg-roman-marble/80 border border-parchment-500/20">
+                    <span class="text-parchment-200">${row.label}</span>
+                    <span class="font-bold text-roman-goldLight">${row.val} PV</span>
+                </div>
+            `).join("") + `
+                <div class="flex items-center justify-between p-3.5 rounded-xl bg-roman-gold/20 border-2 border-roman-gold mt-3">
+                    <span class="font-serif font-bold text-base sm:text-lg text-parchment-100">SCORE TOTAL DE HEROBOTUS</span>
+                    <span class="font-serif font-extrabold text-2xl text-roman-goldLight">${scoreData.total} PV</span>
+                </div>
+            `;
+
+            updateScoreComparison();
+            document.getElementById("score-modal").classList.remove("hidden");
+        }
+
+        function updateScoreComparison() {
+            const humanVal = parseInt(document.getElementById("human-final-score").value, 10);
+            const heroTotal = calculateLiveScore().total;
+            const banner = document.getElementById("winner-banner");
+
+            if (isNaN(humanVal)) {
+                banner.innerHTML = `<span class="text-xs text-parchment-400">Entrez votre score pour comparer</span>`;
+                return;
+            }
+
+            if (humanVal > heroTotal) {
+                banner.innerHTML = `<div class="font-serif font-bold text-emerald-400 text-base">VICTOIRE !</div><div class="text-xs text-parchment-200">Vous battez Herobotus de +${humanVal - heroTotal} PV !</div>`;
+            } else if (humanVal < heroTotal) {
+                banner.innerHTML = `<div class="font-serif font-bold text-red-400 text-base">DÉFAITE</div><div class="text-xs text-parchment-200">Herobotus l'emporte de +${heroTotal - humanVal} PV.</div>`;
+            } else {
+                banner.innerHTML = `<div class="font-serif font-bold text-roman-goldLight text-base">ÉGALITÉ PARFAITE !</div><div class="text-xs text-parchment-200">Departagez selon les règles standard.</div>`;
+            }
+        }
+
+        function closeScoreModal() {
+            document.getElementById("score-modal").classList.add("hidden");
+        }
+
+        function openRulesModal() {
+            document.getElementById("rules-modal").classList.remove("hidden");
+        }
+
+        function closeRulesModal() {
+            document.getElementById("rules-modal").classList.add("hidden");
+        }
+
+        function confirmReset() {
+            document.getElementById("confirm-reset-modal").classList.remove("hidden");
+        }
+
+        function closeConfirmReset() {
+            document.getElementById("confirm-reset-modal").classList.add("hidden");
+        }
+
+        function resetGame() {
+            closeConfirmReset();
+            gameState = null;
+            historySnapshots = [];
+            document.getElementById("game-view").classList.add("hidden");
+            document.getElementById("btn-score-modal").classList.add("hidden");
+            document.getElementById("btn-reset-game").classList.add("hidden");
+            document.getElementById("setup-view").classList.remove("hidden");
+        }
+
+        // Lancement au chargement de la page
+        window.addEventListener("DOMContentLoaded", initSetupUI);
+    </script>
+</body>
+</html>
